@@ -121,7 +121,8 @@ const ledgerPermission = permission('ledger.view');
 // ADMIN DASHBOARD SUMMARY
 // --------------------------------------------------
 router.get('/stats', dashboardPermission, asyncHandler(async (req, res) => {
-  const Order = mongoose.models.CWOrder || null;
+  const canViewOrders = auth.hasPermission(req.user, 'orders.view');
+  const Order = canViewOrders ? (mongoose.models.CWOrder || null) : null;
   const [totalUsers, totalOrders, pendingOrders, volumeRows, recent] = await Promise.all([
     User.countDocuments(),
     Order ? Order.countDocuments({}) : Promise.resolve(0),
@@ -151,7 +152,13 @@ router.get('/stats', dashboardPermission, asyncHandler(async (req, res) => {
     status: order.status, createdAt: order.createdAt,
     customer: order.userId ? { name: order.userId.name || '', email: order.userId.email || '' } : null
   }));
-  return res.json({ stats: { totalUsers, totalOrders, pendingOrders, volumeByCurrency, recentActivity } });
+  return res.json({ stats: {
+    totalUsers,
+    totalOrders: canViewOrders ? totalOrders : null,
+    pendingOrders: canViewOrders ? pendingOrders : null,
+    volumeByCurrency: canViewOrders ? volumeByCurrency : {},
+    recentActivity: canViewOrders ? recentActivity : []
+  } });
 }));
 
 // --------------------------------------------------
