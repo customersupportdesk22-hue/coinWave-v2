@@ -10,18 +10,17 @@ let checked = 0;
 
 for (const page of pages) {
   const source = fs.readFileSync(path.join(root, page), 'utf8');
-  const tags = [...source.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+  const tags = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
 
   for (let index = 0; index < tags.length; index += 1) {
     const attributes = tags[index][1] || '';
     const body = tags[index][2] || '';
 
-    // External scripts are loaded separately; their inline body is ignored by browsers.
-    if (/\\bsrc\\s*=/.test(attributes) || !body.trim()) continue;
+    if (/\bsrc\s*=/.test(attributes) || !body.trim()) continue;
 
-    const type = (attributes.match(/\\btype\\s*=\\s*["']([^"']+)["']/i) || [])[1] || '';
+    const type = (attributes.match(/\btype\s*=\s*["']([^"']+)["']/i) || [])[1] || '';
     try {
-      if (/^(application\\/(?:ld\\+json|json))$/i.test(type)) {
+      if (/^(application\/(?:ld\+json|json))$/i.test(type)) {
         JSON.parse(body);
       } else {
         new vm.Script(body, { filename: page + ':inline-script-' + (index + 1) });
