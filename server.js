@@ -568,18 +568,27 @@ function sortByMarketCap(data) {
 
   return data
     .filter(coin => {
-      const symbol = String(coin?.symbol || '');
+      const symbol = String(coin?.symbol || '').toUpperCase();
+      const price = numberOrNull(coin?.price);
       const marketCap = numberOrNull(coin?.marketCap);
+      const volume24h = numberOrNull(coin?.volume24h);
 
+      // Market-cap providers must supply a real cap. Exchange fallback
+      // data may omit market cap, but must supply a real traded volume.
       return (
         /^[A-Z0-9]{1,15}$/.test(symbol) &&
-        marketCap !== null &&
-        marketCap >= 0
+        price !== null &&
+        price > 0 &&
+        ((marketCap !== null && marketCap >= 0) ||
+          (volume24h !== null && volume24h > 0))
       );
     })
-    .sort((a, b) =>
-      numberOrNull(b.marketCap) - numberOrNull(a.marketCap)
-    )
+    .sort((a, b) => {
+      const aCap = numberOrNull(a.marketCap);
+      const bCap = numberOrNull(b.marketCap);
+      if (aCap !== null && bCap !== null) return bCap - aCap;
+      return (numberOrNull(b.volume24h) || 0) - (numberOrNull(a.volume24h) || 0);
+    })
     .map((coin, index) => ({
       ...coin,
       rank: index + 1
@@ -681,6 +690,50 @@ async function fromCryptoCompare() {
 }
 
 // --------------------------------------------------
+// LAST-RESORT MARKET SOURCE: BINANCE SPOT 24H TICKERS
+// Binance does not provide market capitalisation in this endpoint.
+// Keep marketCap null; use actual 24h quote volume only to order this
+// fallback list. Never manufacture market-cap or volume values.
+// --------------------------------------------------
+async function fromBinance() {
+  const raw = await fetchJson('https://api.binance.com/api/v3/ticker/24hr');
+
+  if (!Array.isArray(raw)) {
+    throw new Error('Invalid Binance ticker response');
+  }
+
+  const excluded = /(UP|DOWN|BULL|BEAR|[235]L|[235]S)$/;
+  const data = raw
+    .filter(item => {
+      const pair = String(item.symbol || '').toUpperCase();
+      const base = pair.endsWith('USDT') ? pair.slice(0, -4) : '';
+      return (
+        base &&
+        /^[A-Z0-9]{2,15}$/.test(base) &&
+        !excluded.test(base) &&
+        numberOrNull(item.lastPrice) > 0 &&
+        numberOrNull(item.quoteVolume) > 0
+      );
+    })
+    .map(item => {
+      const symbol = String(item.symbol).toUpperCase().slice(0, -4);
+      return {
+        rank: null,
+        name: symbol,
+        symbol,
+        image: null,
+        price: numberOrNull(item.lastPrice),
+        change24h: numberOrNull(item.priceChangePercent),
+        volume24h: numberOrNull(item.quoteVolume),
+        marketCap: null,
+        marketSource: 'Binance spot 24h ticker'
+      };
+    });
+
+  return sortByMarketCap(data).slice(0, 100);
+}
+
+// --------------------------------------------------
 // MARKET DATA REFRESH
 // --------------------------------------------------
 
@@ -688,7 +741,8 @@ async function refreshMarkets() {
   const sources = [
     { name: 'CoinGecko', getData: fromCoinGecko },
     { name: 'CoinPaprika', getData: fromCoinPaprika },
-    { name: 'CryptoCompare', getData: fromCryptoCompare }
+    { name: 'CryptoCompare', getData: fromCryptoCompare },
+    { name: 'Binance spot ticker', getData: fromBinance }
   ];
 
   for (const source of sources) {

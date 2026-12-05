@@ -112,9 +112,47 @@ function safePick(document, fields) {
 // PERMISSIONS
 // --------------------------------------------------
 
+const dashboardPermission = permission('dashboard.view');
 const addressesPermission = permission('addresses.manage');
 const customersPermission = permission('customers.view');
 const ledgerPermission = permission('ledger.view');
+
+// --------------------------------------------------
+// ADMIN DASHBOARD SUMMARY
+// --------------------------------------------------
+router.get('/stats', dashboardPermission, asyncHandler(async (req, res) => {
+  const Order = mongoose.models.CWOrder || null;
+  const [totalUsers, totalOrders, pendingOrders, volumeRows, recent] = await Promise.all([
+    User.countDocuments(),
+    Order ? Order.countDocuments({}) : Promise.resolve(0),
+    Order ? Order.countDocuments({ status: { $in: ['pending_payment', 'payment_verified', 'approved'] } }) : Promise.resolve(0),
+    Order ? Order.aggregate([
+      { $match: { status: 'completed' } },
+      { $group: {
+        _id: '$currency',
+        total: { $sum: { $convert: { input: '$totalFiat', to: 'double', onError: 0, onNull: 0 } } }
+      } }
+    ]) : Promise.resolve([]),
+    Order ? Order.find({})
+      .sort({ createdAt: -1, _id: -1 })
+      .limit(6)
+      .select('reference side asset quantity totalFiat currency status createdAt userId')
+      .populate('userId', 'name email')
+      .lean() : Promise.resolve([])
+  ]);
+  const volumeByCurrency = {};
+  for (const row of volumeRows) {
+    const currency = String(row._id || 'UNKNOWN').toUpperCase();
+    volumeByCurrency[currency] = Number.isFinite(Number(row.total)) ? Number(row.total) : 0;
+  }
+  const recentActivity = recent.map(order => ({
+    reference: order.reference, side: order.side, asset: order.asset,
+    quantity: order.quantity, totalFiat: order.totalFiat, currency: order.currency,
+    status: order.status, createdAt: order.createdAt,
+    customer: order.userId ? { name: order.userId.name || '', email: order.userId.email || '' } : null
+  }));
+  return res.json({ stats: { totalUsers, totalOrders, pendingOrders, volumeByCurrency, recentActivity } });
+}));
 
 // --------------------------------------------------
 // DEPOSIT ADDRESS MANAGEMENT
@@ -308,6 +346,14 @@ router.get(
 
     const page = pagination(req);
     const filter = {};
+    const search = String(req.query.search || '').trim().slice(0, 100);
+    if (search) {
+      const expression = new RegExp(escapeRegex(search), 'i');
+      filter.$or = [
+        { asset: expression }, { ownerId: expression },
+        { bucket: expression }, { ownerType: expression }
+      ];
+    }
 
     const asset = String(req.query.asset || '')
       .trim()
