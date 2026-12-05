@@ -1,0 +1,21 @@
+name: CoinWave checks
+
+on:
+  push:
+    branches:
+      - main
+      - coinwave/market-reliability-upgrade
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: npm run check
