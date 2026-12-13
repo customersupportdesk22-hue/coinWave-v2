@@ -166,7 +166,10 @@ app.use((req, res, next) => {
 
 app.use(express.json({
   limit: '1mb',
-  strict: true
+  strict: true,
+  verify(req, res, buffer) {
+    req.rawBody = Buffer.from(buffer);
+  }
 }));
 
 app.use(express.urlencoded({
@@ -240,6 +243,10 @@ app.get('/trade', (req, res) => {
 
 app.get('/order', (req, res) => {
   sendFirst(res, ['order.html'], true);
+});
+
+app.get('/deposit', (req, res) => {
+  sendFirst(res, ['deposit.html'], true);
 });
 
 app.get('/admin', (req, res) => {
@@ -462,6 +469,7 @@ app.get('/api/wallet/me', requireDatabase, async (req, res, next) => {
     return next(error);
   }
 });
+app.use('/api/deposits', requireDatabase, require('./deposits'));
 app.use('/api/admin', requireDatabase, require('./admin'));
 app.use('/api/orders', requireDatabase, ordersRoutes);
 
