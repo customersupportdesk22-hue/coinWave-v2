@@ -12,7 +12,7 @@ const SCALE = 18;
 const FACTOR = 10n ** BigInt(SCALE);
 
 const ASSET_PATTERN = /^[A-Z0-9]{2,15}$/;
-const CURRENCY_PATTERN = /^(USD|KES)$/;
+const CURRENCY_PATTERN = /^KES$/;
 
 const ORDER_STATUSES = [
   'pending_payment',
@@ -28,7 +28,7 @@ const EXECUTION_MODES = ['manual', 'automatic'];
 const DEFAULT_CONFIG = {
   executionMode: 'manual',
   tradingEnabled: true,
-  defaultCurrency: 'USD',
+  defaultCurrency: 'KES',
   kesPerUsd: null,
   minimumOrderUsd: '1',
   maximumOrderUsd: '100000',
@@ -113,10 +113,10 @@ function normalizeAsset(value) {
 }
 
 function normalizeCurrency(value) {
-  const currency = String(value || 'USD').trim().toUpperCase();
+  const currency = String(value || 'KES').trim().toUpperCase();
 
   if (!CURRENCY_PATTERN.test(currency)) {
-    throw httpError(400, 'INVALID_CURRENCY', 'Currency must be USD or KES.');
+    throw httpError(400, 'INVALID_CURRENCY', 'CoinWave trading currency is KES only.');
   }
 
   return currency;
@@ -545,7 +545,7 @@ async function buildQuote(input) {
 
   const asset = normalizeAsset(input.asset);
   const quantity = String(input.quantity || '').trim();
-  const currency = normalizeCurrency(input.currency);
+  const currency = 'KES';
 
   const config = await getConfig();
 
