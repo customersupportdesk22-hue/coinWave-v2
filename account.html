@@ -850,7 +850,8 @@ select {
     })
     .then(function(result){
       if(result.ok){
-        location.href='/dashboard';
+        var nx=new URLSearchParams(location.search).get('next');
+        location.href=(nx&&/^\/[A-Za-z0-9_\-\/?=&%.]*$/.test(nx)&&nx.indexOf('//')!==0&&nx.indexOf('/login')!==0&&nx.indexOf('/signup')!==0)?nx:'/dashboard';
       }else{
         err.textContent=result.data.error||'Something went wrong.';
         btn.disabled=false;

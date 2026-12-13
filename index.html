@@ -284,6 +284,35 @@
 .dt-sheet a.p{background:linear-gradient(110deg,#3678ff,#2058d6);color:#fff}.dt-sheet a.s{background:#16233a;border:1px solid #30445e;color:#fff}
 .dt-sheet button.c{width:100%;background:transparent;border:0;color:#93a4bb}
 </style>
+<style id="cinema">
+body{background:#040a1f;color:#e8efff}
+.cine{position:relative;min-height:min(88vh,760px);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:radial-gradient(1200px 600px at 75% 20%,#0d3a8f55,transparent 60%),#040a1f}
+.cine canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
+.cine-shade{position:absolute;inset:0;background:linear-gradient(90deg,#040a1fee 0%,#040a1f99 45%,#040a1f22 100%),linear-gradient(0deg,#040a1f 0%,transparent 35%)}
+.cine-in{position:relative;z-index:2;padding:90px 0 60px}
+.cine-k{display:inline-block;color:#4fb4ff;font-size:12px;font-weight:700;letter-spacing:2.4px;margin-bottom:18px}
+.cine h1{margin:0 0 18px;font-size:clamp(40px,7.2vw,84px);line-height:1.02;letter-spacing:-2.5px;color:#fff;font-weight:800}
+.cine h1 em{font-style:normal;background:linear-gradient(90deg,#12c8f4,#3d7bff 60%,#12d18e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cine p{max-width:560px;margin:0 0 28px;color:#b9c9ea;font-size:clamp(15px,2vw,18px);line-height:1.7}
+.cine-cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:38px}.cine-cta .btn{padding:15px 26px;font-size:15px}
+.cine-stats{display:flex;gap:36px;flex-wrap:wrap}.cine-stats b{display:block;color:#fff;font-size:24px;letter-spacing:-.5px}.cine-stats span{color:#8da2c9;font-size:12px;letter-spacing:.5px}
+.tick{position:relative;z-index:2;border-top:1px solid #ffffff18;background:#040a1fcc;backdrop-filter:blur(8px);overflow:hidden;height:46px}
+.tick-track{display:flex;gap:34px;width:max-content;height:100%;align-items:center;padding-left:20px;animation:tk 60s linear infinite}.tick:hover .tick-track{animation-play-state:paused}
+.tick-track span{white-space:nowrap;font-size:13px;color:#cfdcf7;font-weight:600}.tick-track b{color:#fff;margin-right:6px}.tick-track .u{color:#12d18e}.tick-track .d{color:#ff5468}
+@keyframes tk{to{transform:translateX(-50%)}}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1) var(--d,0s),transform .9s cubic-bezier(.2,.7,.2,1) var(--d,0s)}.rv.in{opacity:1;transform:none}
+section.content-section,.soft-section{background:transparent}
+.section-title,.section-head h2,.movers-heading .section-title{color:#fff}.section-subtitle,.market-foot,.movers-updated{color:#8da2c9}.section-kicker{color:#4fb4ff}
+.table-card,.mover-panel{background:#0a1738;border-color:#1a3270;box-shadow:0 20px 60px #0007}
+th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .n,.mover-name,.mover-price,.mover-panel-head h3{color:#e8efff}
+.coin .s,.rank,.mover-symbol{color:#7f93bb}tbody tr:hover,.mover-link:hover,.market-row:active{background:#0e2050}.mover-link,.mover-panel-head{border-color:#162a5c}
+.search{background:#0a1738;border-color:#1a3270;color:#fff}.state strong{color:#fff}.mover-icon{background:#13265a;color:#9fb4de}
+.mover-tag.positive{background:#0b3a2e;color:#3be0a4}.mover-tag.negative{background:#3a1520;color:#ff7a8a}
+.mover-change.up,.up{color:#12d18e}.mover-change.down,.down{color:#ff5468}
+.dt{background:linear-gradient(#040a1f,#080e1c)}
+.cta-panel{border:1px solid #1f3a7a;box-shadow:0 0 80px #2864e833}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.tick-track{animation:none}}
+</style>
 </head>
 <body>
   <header class="header">
@@ -297,7 +326,6 @@
         <a class="link" href="#live-trading">Demo</a>
         <a class="link" href="#markets">Markets</a>
         <a class="link" href="#market-movers">Movers</a>
-        <a class="link" href="#popular">Assets</a>
         <a class="link" href="/discover/buy-sell">Buy &amp; Sell</a>
         <a class="link" href="/discover/security">Security</a>
         <a class="btn btn-sm" href="/login">Log in</a>
@@ -307,6 +335,13 @@
   </header>
 
   <main>
+<section class="cine" id="top" aria-label="CoinWave"><canvas id="cineCv" aria-hidden="true"></canvas><div class="cine-shade"></div>
+<div class="wrap cine-in"><span class="cine-k rv">LIVE MARKETS &middot; FREE DEMO &middot; M-PESA DEPOSITS</span>
+<h1 class="rv" style="--d:.1s">Trade the market<br><em>in motion.</em></h1>
+<p class="rv" style="--d:.2s">Follow live crypto prices, practise with a $10,000 demo account, then fund your wallet with M-Pesa when you are ready.</p>
+<div class="cine-cta rv" style="--d:.3s"><a class="btn btn-primary" href="/signup">Create free account</a><a class="btn btn-outline-light" href="#live-trading">Try the demo</a></div>
+<div class="cine-stats rv" style="--d:.4s"><div><b>24/7</b><span>Live market prices</span></div><div><b>$10,000</b><span>Free demo balance</span></div><div><b>M-Pesa</b><span>Fast KES deposits</span></div></div></div>
+<div class="tick" aria-label="Live prices"><div class="tick-track" id="tickTrack"></div></div></section>
 <section class="dt" id="live-trading" aria-label="Demo trading">
 <div class="dt-wrap">
 <div class="dt-top">
@@ -315,17 +350,17 @@
 </div>
 <div class="dt-grid">
   <div class="dt-card">
-    <div class="dt-bal"><div><div class="dt-eye">BALANCE (DEMO)</div><div class="dt-amt" id="dtBal">KSh 100,000.00</div></div><div class="dt-live"><i></i>LIVE PRICES</div></div>
-    <div class="dt-asset"><select id="dtAsset" aria-label="Asset"><option value="BTC">BTC / KES</option><option value="ETH">ETH / KES</option><option value="SOL">SOL / KES</option></select><div class="dt-price"><b id="dtPrice">Loading…</b><small id="dtChg"></small></div></div>
+    <div class="dt-bal"><div><div class="dt-eye">BALANCE (DEMO)</div><div class="dt-amt" id="dtBal">$10,000.00</div></div><div class="dt-live"><i></i>LIVE PRICES</div></div>
+    <div class="dt-asset"><select id="dtAsset" aria-label="Asset"><option value="BTC">BTC / USD</option><option value="ETH">ETH / USD</option><option value="SOL">SOL / USD</option></select><div class="dt-price"><b id="dtPrice">Loading…</b><small id="dtChg"></small></div></div>
     <div class="dt-chart"><canvas id="dtCv" aria-label="Price chart"></canvas></div>
     <div class="dt-tf" id="dtTf"><button type="button" data-i="1m" class="on">1m</button><button type="button" data-i="5m">5m</button><button type="button" data-i="15m">15m</button><button type="button" data-i="1h">1H</button></div>
   </div>
   <div>
     <div class="dt-card">
       <div class="dt-act"><button type="button" class="dt-buy" id="dtBuy">BUY</button><button type="button" class="dt-sell" id="dtSell">SELL</button></div>
-      <div class="dt-head"><b>AMOUNT</b><span id="dtRange">KSh 100 – KSh 100,000</span></div>
-      <div class="dt-step"><button type="button" id="dtMinus" aria-label="Decrease">−</button><span>KSh</span><input id="dtAmount" inputmode="numeric" value="1000" aria-label="Amount in Kenyan shillings"><button type="button" id="dtPlus" aria-label="Increase">+</button></div>
-      <div class="dt-chips" id="dtChips"><button type="button" data-a="100">100</button><button type="button" data-a="500">500</button><button type="button" data-a="1000">1,000</button><button type="button" data-a="5000">5,000</button><button type="button" data-a="10000">10,000</button><button type="button" data-a="25000">25,000</button><button type="button" data-a="50000">50,000</button><button type="button" data-a="max">Max</button></div>
+      <div class="dt-head"><b>AMOUNT</b><span id="dtRange">$1 – $10,000</span></div>
+      <div class="dt-step"><button type="button" id="dtMinus" aria-label="Decrease">−</button><span>$</span><input id="dtAmount" inputmode="numeric" value="100" aria-label="Amount in US dollars"><button type="button" id="dtPlus" aria-label="Increase">+</button></div>
+      <div class="dt-chips" id="dtChips"><button type="button" data-a="10">10</button><button type="button" data-a="50">50</button><button type="button" data-a="100">100</button><button type="button" data-a="500">500</button><button type="button" data-a="1000">1,000</button><button type="button" data-a="2500">2,500</button><button type="button" data-a="5000">5,000</button><button type="button" data-a="max">Max</button></div>
       <div class="dt-sum"><div><span>Market price</span><b id="dtSumP">—</b></div><div><span>You trade about</span><b id="dtSumQ">—</b></div></div>
     </div>
     <div class="dt-card dt-pos" style="margin-top:14px"><h3>Your demo holdings</h3><div id="dtPos"><div class="dt-row"><span>No demo holdings yet. Tap Buy to start.</span></div></div><button type="button" class="dt-reset" id="dtReset">Reset demo balance</button></div>
@@ -403,44 +438,6 @@
       </div>
     </section>
 
-    <section class="content-section soft-section" id="popular">
-      <div class="wrap">
-        <span class="section-kicker">Popular digital assets</span>
-        <h2 class="section-title">Start with the names you know</h2>
-        <p class="section-subtitle">Open an asset to explore its market information. Asset availability and trading access depend on CoinWave services and account eligibility.</p>
-        <div class="asset-grid" id="popularAssets" aria-live="polite">
-          <div class="asset-card asset-skeleton" aria-hidden="true"><span class="skeleton-line skeleton-icon"></span><span class="skeleton-line skeleton-asset"></span><span class="skeleton-line"></span></div><div class="asset-card asset-skeleton" aria-hidden="true"><span class="skeleton-line skeleton-icon"></span><span class="skeleton-line skeleton-asset"></span><span class="skeleton-line"></span></div><div class="asset-card asset-skeleton" aria-hidden="true"><span class="skeleton-line skeleton-icon"></span><span class="skeleton-line skeleton-asset"></span><span class="skeleton-line"></span></div><div class="asset-card asset-skeleton" aria-hidden="true"><span class="skeleton-line skeleton-icon"></span><span class="skeleton-line skeleton-asset"></span><span class="skeleton-line"></span></div>
-        </div>
-        <div style="margin-top:24px"><a class="btn btn-blue" href="/markets">Discover all markets <span aria-hidden="true">→</span></a></div>
-      </div>
-    </section>
-
-    <section class="content-section" id="platform">
-      <div class="wrap">
-        <span class="section-kicker">The CoinWave experience</span>
-        <h2 class="section-title">Everything starts with clarity</h2>
-        <p class="section-subtitle">A focused place to explore markets, understand the platform and find the tools you need.</p>
-        <div class="feature-grid">
-          <article class="feature-card"><div class="feature-icon" aria-hidden="true">⌁</div><h3>Market discovery</h3><p>Search digital assets, review available price information and open individual asset pages for more context.</p></article>
-          <article class="feature-card"><div class="feature-icon" aria-hidden="true">⇄</div><h3>Buy and sell access</h3><p>Find the platform's buy and sell information and review the applicable order process before proceeding.</p><a href="/discover/buy-sell" style="display:inline-block;margin-top:13px;color:#087cf0;font-size:13px;font-weight:700">Explore buy &amp; sell →</a></article>
-          <article class="feature-card"><div class="feature-icon" aria-hidden="true">⬡</div><h3>Security information</h3><p>Learn about account protection, identity checks and the security practices described by CoinWave.</p><a href="/discover/security" style="display:inline-block;margin-top:13px;color:#087cf0;font-size:13px;font-weight:700">Explore security →</a></article>
-        </div>
-      </div>
-    </section>
-
-    <section class="content-section soft-section">
-      <div class="wrap">
-        <span class="section-kicker">Get started</span>
-        <h2 class="section-title">Your CoinWave journey in three steps</h2>
-        <p class="section-subtitle">Take time to understand the platform and its requirements before placing an order.</p>
-        <div class="steps-grid">
-          <article class="step-card"><span class="step-no">01</span><h3>Create your account</h3><p>Register with accurate information and follow the account verification steps presented by the platform.</p></article>
-          <article class="step-card"><span class="step-no">02</span><h3>Explore the markets</h3><p>Review asset information, price movements, fees and the risks associated with digital assets.</p></article>
-          <article class="step-card"><span class="step-no">03</span><h3>Review before you trade</h3><p>Read the order details and applicable terms carefully before confirming any transaction.</p></article>
-        </div>
-      </div>
-    </section>
-
     <section class="content-section">
       <div class="wrap">
         <div class="cta-panel">
@@ -458,7 +455,7 @@
           <a class="logo" href="/" aria-label="CoinWave home"><span class="logo-mark" aria-hidden="true">₿</span><span>Coin<b>Wave</b></span></a>
           <p>Explore digital asset markets and access CoinWave platform services. Make informed decisions and understand the risks before trading.</p>
         </div>
-        <div><h3>Explore</h3><a href="/markets">Crypto markets</a><a href="/discover/buy-sell">Buy &amp; sell</a><a href="#popular">Popular assets</a></div>
+        <div><h3>Explore</h3><a href="/markets">Crypto markets</a><a href="/discover/buy-sell">Buy &amp; sell</a><a href="#live-trading">Demo trading</a></div>
         <div><h3>Platform</h3><a href="/discover/security">Security</a><a href="/discover/transactions">Transactions</a><a href="/discover/account">Account</a></div>
         <div><h3>Help &amp; legal</h3><a href="/discover/support">Contact &amp; support</a><a href="/terms">Terms of service</a><a href="/privacy">Privacy policy</a></div>
       </div>
@@ -496,30 +493,30 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var START = 100000, MINA = 100, KEY = 'cw_demo_v1';
+  var START = 10000, MINA = 1, KEY = 'cw_demo_usd_v1';
   var market = {}, factor = null, sym = 'BTC', iv = '1m', candles = [], samples = [], ivMs = { '1m': 6e4, '5m': 3e5, '15m': 9e5, '1h': 36e5 };
   var st = load();
   function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s.cash === 'number' && s.pos) return s; } catch (e) {} return { cash: START, pos: {} }; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
-  function kes(n, d) { return 'KSh ' + Number(n || 0).toLocaleString('en-KE', { minimumFractionDigits: d === undefined ? 2 : d, maximumFractionDigits: d === undefined ? 2 : d }); }
-  function fp(n) { return n >= 1000 ? Number(n).toLocaleString('en-KE', { maximumFractionDigits: 0 }) : Number(n).toLocaleString('en-KE', { maximumFractionDigits: 2 }); }
+  function kes(n, d) { return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: d === undefined ? 2 : d, maximumFractionDigits: d === undefined ? 2 : d }); }
+  function fp(n) { return n >= 1000 ? Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }) : Number(n).toLocaleString('en-US', { maximumFractionDigits: n >= 1 ? 4 : 6 }); }
   function qty(n) { return n >= 1 ? n.toFixed(4) : n.toFixed(6); }
   function toast(t) { var e = $('dtToast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('show'); }, 3000); }
-  function price() { var m = market[sym]; return m ? m.kes : 0; }
+  function price() { var m = market[sym]; return m ? m.usd : 0; }
   function amt() { return Math.floor(Number(String($('dtAmount').value).replace(/[^0-9]/g, '')) || 0); }
 
   /* ---------- market data ---------- */
   function readMarkets(list) {
     var opts = []; market = {};
     (list || []).forEach(function (c) {
-      var s = String(c.symbol || '').toUpperCase(), k = Number(c.priceKes), u = Number(c.price);
-      if (!s || !(k > 0)) return;
+      var s = String(c.symbol || '').toUpperCase(), k = Number(c.price), u = Number(c.price);
+      if (!s || !(u > 0)) return;
       market[s] = { kes: k, usd: u > 0 ? u : 0, chg: c.change24h === null || c.change24h === undefined ? null : Number(c.change24h), name: c.name || s };
       if (opts.length < 10) opts.push(s);
     });
     var sel = $('dtAsset');
-    if (opts.length && sel.dataset.filled !== '1') { sel.innerHTML = ''; opts.forEach(function (s) { var o = document.createElement('option'); o.value = s; o.textContent = s + ' / KES'; sel.appendChild(o); }); sel.dataset.filled = '1'; if (market[sym]) sel.value = sym; else { sym = opts[0]; sel.value = sym; } }
-    var m = market[sym]; if (m && m.usd) factor = m.kes / m.usd;
+    if (opts.length && sel.dataset.filled !== '1') { sel.innerHTML = ''; opts.forEach(function (s) { var o = document.createElement('option'); o.value = s; o.textContent = s + ' / USD'; sel.appendChild(o); }); sel.dataset.filled = '1'; if (market[sym]) sel.value = sym; else { sym = opts[0]; sel.value = sym; } }
+    factor = 1;
   }
   function tick() {
     var p = price(); if (!p) return;
@@ -579,8 +576,8 @@
     var a = amt(); $('dtSumQ').textContent = p && a ? qty(a / p) + ' ' + sym : '—';
     var rows = [], total = 0;
     Object.keys(st.pos).forEach(function (s) {
-      var h = st.pos[s]; if (!h || h.qty <= 0) return; var mk = market[s], val = mk ? h.qty * mk.kes : h.cost, pl = val - h.cost;
-      rows.push('<div class="dt-row"><div><b>' + s + '</b><small>' + qty(h.qty) + ' · cost ' + kes(h.cost, 0) + '</small></div><div style="text-align:right"><b>' + kes(val, 0) + '</b><small class="' + (pl >= 0 ? 'up' : 'down') + '">' + (pl >= 0 ? '+' : '−') + kes(Math.abs(pl), 0) + '</small></div></div>');
+      var h = st.pos[s]; if (!h || h.qty <= 0) return; var mk = market[s], val = mk ? h.qty * mk.usd : h.cost, pl = val - h.cost;
+      rows.push('<div class="dt-row"><div><b>' + s + '</b><small>' + qty(h.qty) + ' · cost ' + kes(h.cost) + '</small></div><div style="text-align:right"><b>' + kes(val) + '</b><small class="' + (pl >= 0 ? 'up' : 'down') + '">' + (pl >= 0 ? '+' : '−') + kes(Math.abs(pl)) + '</small></div></div>');
     });
     $('dtPos').innerHTML = rows.length ? rows.join('') : '<div class="dt-row"><span>No demo holdings yet. Tap Buy to start.</span></div>';
     draw();
@@ -602,8 +599,8 @@
   function modal(on) { $('dtModal').classList.toggle('show', on); }
 
   $('dtBuy').onclick = function () { trade('buy'); }; $('dtSell').onclick = function () { trade('sell'); };
-  $('dtMinus').onclick = function () { $('dtAmount').value = Math.max(MINA, (amt() || MINA) - 500); render(); };
-  $('dtPlus').onclick = function () { $('dtAmount').value = Math.min(Math.max(MINA, Math.floor(st.cash)), (amt() || 0) + 500); render(); };
+  $('dtMinus').onclick = function () { $('dtAmount').value = Math.max(MINA, (amt() || MINA) - 50); render(); };
+  $('dtPlus').onclick = function () { $('dtAmount').value = Math.min(Math.max(MINA, Math.floor(st.cash)), (amt() || 0) + 50); render(); };
   $('dtAmount').addEventListener('input', render);
   $('dtChips').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; $('dtAmount').value = b.dataset.a === 'max' ? Math.max(MINA, Math.floor(st.cash)) : b.dataset.a; render(); });
   $('dtTf').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; iv = b.dataset.i; [].forEach.call($('dtTf').children, function (x) { x.classList.toggle('on', x === b); }); history(); });
@@ -618,6 +615,32 @@
   pollMarkets().then(function () { return history(); });
   setInterval(pollMarkets, 8000);
   render();
+})();
+</script>
+<script>
+(function(){'use strict';
+var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* reveal on scroll */
+var els=[].slice.call(document.querySelectorAll('.rv,.content-section .wrap,.dt-wrap'));
+els.forEach(function(e){if(!e.classList.contains('rv'))e.classList.add('rv')});
+if('IntersectionObserver' in window&&!rm){var io=new IntersectionObserver(function(a){a.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.08});els.forEach(function(e){io.observe(e)})}else els.forEach(function(e){e.classList.add('in')});
+/* cinematic candle animation (decorative) */
+var cv=document.getElementById('cineCv'),g=cv.getContext('2d'),W,H,bars=[],v=0,seed=Math.random()*1000,t0=0,off=0;
+function size(){var d=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
+function next(){var o=v,c=o+(Math.random()-.47)*16;v=c;var h=Math.max(o,c)+Math.random()*9,l=Math.min(o,c)-Math.random()*9;return{o:o,c:c,h:h,l:l}}
+function init(){size();bars=[];v=0;for(var i=0;i<Math.ceil(W/16)+6;i++)bars.push(next())}
+function frame(ts){if(!t0)t0=ts;var dt=Math.min(50,ts-t0);t0=ts;off+=dt*.018;if(off>=16){off-=16;bars.shift();bars.push(next())}
+g.clearRect(0,0,W,H);var hi=-1e9,lo=1e9;bars.forEach(function(b){hi=Math.max(hi,b.h);lo=Math.min(lo,b.l)});var Y=function(x){return H*.18+(hi-x)/(hi-lo||1)*H*.55};
+g.strokeStyle='#1b3a8a40';g.lineWidth=1;for(var i=1;i<6;i++){var y=H*i/6;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+bars.forEach(function(b,i){var x=i*16-off+8,up=b.c>=b.o,col=up?'#12d18e':'#ff3b4e';g.globalAlpha=.85;g.strokeStyle=g.fillStyle=col;g.beginPath();g.moveTo(x,Y(b.h));g.lineTo(x,Y(b.l));g.stroke();g.fillRect(x-4,Y(Math.max(b.o,b.c)),8,Math.max(2,Math.abs(Y(b.o)-Y(b.c))))});
+var last=bars[bars.length-1],ly=Y(last.c),lx=(bars.length-1)*16-off+8;g.globalAlpha=1;g.setLineDash([5,5]);g.strokeStyle='#4a8dff';g.beginPath();g.moveTo(0,ly);g.lineTo(W,ly);g.stroke();g.setLineDash([]);
+var p=.5+.5*Math.sin(ts/350);g.fillStyle='rgba(74,141,255,'+(.25+.25*p)+')';g.beginPath();g.arc(lx,ly,8+6*p,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(lx,ly,3.5,0,7);g.fill();
+if(!rm)requestAnimationFrame(frame)}
+init();if(rm){frame(0)}else requestAnimationFrame(frame);window.addEventListener('resize',function(){init();if(rm)frame(0)});
+/* live ticker */
+function fmt(n){return n>=1000?n.toLocaleString('en-US',{maximumFractionDigits:2}):n>=1?n.toFixed(2):n.toFixed(5)}
+fetch('/api/markets',{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).then(function(d){var tr=document.getElementById('tickTrack');if(!d||!d.length){tr.parentNode.style.display='none';return}
+var items=d.slice(0,14).filter(function(c){return c.price>0});for(var k=0;k<2;k++)items.forEach(function(c){var s=document.createElement('span'),b=document.createElement('b'),ch=Number(c.change24h);b.textContent=String(c.symbol).toUpperCase();s.appendChild(b);s.appendChild(document.createTextNode('$'+fmt(Number(c.price))+' '));if(isFinite(ch)){var e=document.createElement('i');e.style.fontStyle='normal';e.className=ch>=0?'u':'d';e.textContent=(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toFixed(2)+'%';s.appendChild(e)}tr.appendChild(s)})}).catch(function(){document.getElementById('tickTrack').parentNode.style.display='none'});
 })();
 </script>
   <script src="/app.js" defer></script>
