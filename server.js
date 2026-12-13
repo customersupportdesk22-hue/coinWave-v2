@@ -212,7 +212,7 @@ app.get('/', async (req, res) => {
   // Keep authenticated customers inside their account workspace.
   const user = await authRoutes.authUser(req).catch(() => null);
   if (user) {
-    return res.redirect(authRoutes.isAdmin(user) ? '/admin' : '/dashboard');
+    return res.redirect(authRoutes.isAdmin(user) ? '/admin' : '/trade');
   }
   return sendFirst(res, ['index.html'], true);
 });
@@ -222,7 +222,7 @@ app.get(['/login', '/signup'], (req, res) => {
 });
 
 app.get('/dashboard', (req, res) => {
-  sendFirst(res, ['dashboard.html'], true);
+  return res.redirect('/trade');
 });
 
 app.get('/wallet', (req, res) => {
