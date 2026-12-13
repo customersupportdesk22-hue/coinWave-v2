@@ -397,8 +397,12 @@ const authRoutes = require('./auth');
 const ledger = require('./ledger');
 app.use('/api/auth', requireDatabase, authRoutes);
 
+// Trading configuration is shared with the order engine; market prices stay in USD
+// internally and are converted to KES for customer-facing wallet valuations.
+const ordersRoutes = require('./orders');
+
 // Authenticated, read-only customer wallet summary. Balances are sourced
-// from the double-entry ledger; market prices are only used for USD estimates.
+// from the double-entry ledger; KES estimates use the administrator-verified rate.
 app.get('/api/wallet/me', requireDatabase, async (req, res, next) => {
   const customer = await authRoutes.authUser(req).catch(() => null);
   if (!customer) {
@@ -430,25 +434,35 @@ app.get('/api/wallet/me', requireDatabase, async (req, res, next) => {
 
     const markets = Array.isArray(cache.data) ? cache.data : [];
     const prices = new Map(markets.map(coin => [String(coin.symbol || '').toUpperCase(), numberOrNull(coin.price)]));
+    const tradingConfigDoc = await ordersRoutes.TradingConfig.findOne({ key: 'trading' }).lean();
+    const kesPerUsd = Number(tradingConfigDoc && tradingConfigDoc.value && tradingConfigDoc.value.kesPerUsd);
+    const validKesRate = Number.isFinite(kesPerUsd) && kesPerUsd > 0 ? kesPerUsd : null;
     const grouped = new Map();
 
     for (const account of accounts) {
       const asset = String(account.asset || '').toUpperCase();
       if (!asset) continue;
-      if (!grouped.has(asset)) grouped.set(asset, { asset, available: '0', locked: '0', priceUsd: prices.get(asset) ?? null });
+      if (!grouped.has(asset)) {
+        const priceUsd = prices.get(asset) ?? null;
+        grouped.set(asset, {
+          asset,
+          available: '0',
+          locked: '0',
+          priceKes: priceUsd !== null && validKesRate !== null ? String(priceUsd * validKesRate) : null
+        });
+      }
       const item = grouped.get(asset);
       const amount = ledger.fromUnits(String(account.balanceUnits || '0'));
       item[account.bucket] = amount;
     }
 
     res.set('Cache-Control', 'no-store');
-    return res.json({ balances: Array.from(grouped.values()), asOf: new Date().toISOString() });
+    return res.json({ balances: Array.from(grouped.values()), currency: 'KES', kesPerUsd: validKesRate, asOf: new Date().toISOString() });
   } catch (error) {
     return next(error);
   }
 });
 app.use('/api/admin', requireDatabase, require('./admin'));
-const ordersRoutes = require('./orders');
 app.use('/api/orders', requireDatabase, ordersRoutes);
 
 // --------------------------------------------------
