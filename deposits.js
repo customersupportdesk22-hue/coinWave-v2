@@ -21,7 +21,7 @@ const depositSchema = new mongoose.Schema({
   accountId: { type: String, required: true },
   checkoutId: { type: String, default: '' },
   merchantRequestId: { type: String, default: '' },
-  providerTransactionId: { type: String, default: '', unique: true, sparse: true },
+  providerTransactionId: { type: String, unique: true, sparse: true },
   receipt: { type: String, default: '' },
   status: { type: String, enum: ['initiating', 'pending', 'paid', 'failed', 'review'], default: 'initiating', index: true },
   paidAt: Date,
