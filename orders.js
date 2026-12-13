@@ -30,8 +30,8 @@ const DEFAULT_CONFIG = {
   tradingEnabled: true,
   defaultCurrency: 'KES',
   kesPerUsd: null,
-  minimumOrderUsd: '1',
-  maximumOrderUsd: '100000',
+  minimumOrderKes: '100',
+  maximumOrderKes: '10000000',
   updatedBy: null
 };
 
@@ -583,11 +583,11 @@ async function buildQuote(input) {
     rate
   });
 
-  const totalUsd = Number(quote.totalUsd);
+  const totalKes = Number(quote.totalFiat);
 
   if (
-    totalUsd < safeNumber(config.minimumOrderUsd) ||
-    totalUsd > safeNumber(config.maximumOrderUsd)
+    totalKes < safeNumber(config.minimumOrderKes) ||
+    totalKes > safeNumber(config.maximumOrderKes)
   ) {
     throw httpError(
       400,
@@ -1004,8 +1004,8 @@ router.put(
       for (const field of [
         'buyFeePercent',
         'sellFeePercent',
-        'minimumOrderUsd',
-        'maximumOrderUsd'
+        'minimumOrderKes',
+        'maximumOrderKes'
       ]) {
         if (input[field] !== undefined) {
           const number = Number(input[field]);
@@ -1019,8 +1019,8 @@ router.put(
       }
 
       if (
-        safeNumber(config.maximumOrderUsd) <
-        safeNumber(config.minimumOrderUsd)
+        safeNumber(config.maximumOrderKes) <
+        safeNumber(config.minimumOrderKes)
       ) {
         throw httpError(
           400,
