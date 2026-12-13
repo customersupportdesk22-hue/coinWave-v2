@@ -452,6 +452,9 @@ async function getConfig() {
     config.kesPerUsd = null;
   }
 
+  // Default rate until an admin saves one at /admin.
+  if (!config.kesPerUsd) config.kesPerUsd = (process.env.KES_PER_USD || '130.16');
+
   return config;
 }
 
@@ -678,15 +681,9 @@ const userId = getUserId(req);
 
     const config = await getConfig();
 
-    const executionMode =
-      config.executionMode === 'automatic' ? 'automatic' : 'manual';
-
-    if (executionMode === 'automatic') {
-      throw httpError(
-        503,
-        'EXECUTION_PROVIDER_UNAVAILABLE',
-        'Automatic execution is not enabled until a verified exchange provider is configured.'
-      );
+    // Live trading stays closed until AUTO_TRADING=true is set on the server.
+    if (process.env.AUTO_TRADING !== 'true' || config.tradingEnabled === false) {
+      throw httpError(503, 'LIVE_TRADING_CLOSED', 'Live trading is not open yet. Use the demo account.');
     }
 
     const idempotencyKey = String(
@@ -736,39 +733,64 @@ const userId = getUserId(req);
     }
 
     const reference = randomReference('CW');
-    const settlementWallet = quote.side === 'sell'
-      ? await getSettlementWallet(quote.asset)
-      : null;
-
-    if (quote.side === 'sell' && !settlementWallet) {
-      throw httpError(503, 'SELL_ADDRESS_UNAVAILABLE', `CoinWave has not configured an active ${quote.asset} receiving address yet. Please contact support or try later.`);
-    }
-
-    const order = new Order({
-      reference,
-      idempotencyKey: idempotencyKey || null,
-      requestHash,
-      userId,
-      side: quote.side,
-      asset: quote.asset,
-      quantity: quote.quantity,
-      priceUsd: quote.priceUsd,
-      subtotalUsd: quote.subtotalUsd,
-      feeUsd: quote.feeUsd,
-      totalUsd: quote.totalUsd,
-      currency: quote.currency,
-      exchangeRate: quote.exchangeRate,
-      totalFiat: quote.totalFiat,
-      status: 'pending_payment',
-      executionMode,
-      metadata: {
-        priceSource: quote.priceSource,
-        settlementWallet: settlementWallet,
-        externalCryptoDepositRequired: quote.side === 'sell'
-      }
+    // Money, coins and the order record move together, or not at all.
+    const buy = quote.side === 'buy';
+    const user = { ownerType: 'user', ownerId: String(userId), bucket: 'available' };
+    const house = { ownerType: 'platform', ownerId: 'coinwave', bucket: 'inventory' };
+    const move = (session, leg, asset, amount, from, to) => ledger.transfer({
+      reference: `ORDER-${leg}-${reference}`,
+      description: `${quote.side} order ${reference}`,
+      asset, amount, from, to, session,
+      metadata: { orderReference: reference }
     });
 
-    await order.save();
+    let order;
+    const session = await mongoose.startSession();
+    try {
+      await session.withTransaction(async () => {
+        if (buy) {
+          await move(session, 'KES', 'KES', quote.totalFiat, user, house);
+          await move(session, 'COIN', quote.asset, quote.quantity, house, user);
+        } else {
+          await move(session, 'COIN', quote.asset, quote.quantity, user, house);
+          await move(session, 'KES', 'KES', quote.totalFiat, house, user);
+        }
+
+        order = new Order({
+          reference,
+          idempotencyKey: idempotencyKey || null,
+          requestHash,
+          userId,
+          side: quote.side,
+          asset: quote.asset,
+          quantity: quote.quantity,
+          priceUsd: quote.priceUsd,
+          subtotalUsd: quote.subtotalUsd,
+          feeUsd: quote.feeUsd,
+          totalUsd: quote.totalUsd,
+          currency: quote.currency,
+          exchangeRate: quote.exchangeRate,
+          totalFiat: quote.totalFiat,
+          status: 'completed',
+          completedAt: new Date(),
+          executionMode: 'automatic',
+          metadata: { priceSource: quote.priceSource }
+        });
+        await order.save({ session });
+      });
+    } catch (error) {
+      if (error.message === 'Insufficient available balance.') {
+        // Say whose balance was short.
+        const mine = await ledger.getBalance({ ownerType: 'user', ownerId: String(userId), asset: buy ? 'KES' : quote.asset });
+        const short = ledger.toUnits(mine) < ledger.toUnits(buy ? quote.totalFiat : quote.quantity);
+        throw httpError(409, 'INSUFFICIENT_BALANCE', short
+          ? (buy ? 'Not enough KSh in your wallet.' : `Not enough ${quote.asset} in your wallet.`)
+          : 'This trade is unavailable right now. Try a smaller amount.');
+      }
+      throw error;
+    } finally {
+      await session.endSession();
+    }
 
     await writeAudit('order.created', req, {
       reference,
@@ -1339,8 +1361,8 @@ router.post(
           description: `Record admin-verified external crypto deposit for sell order ${reference}`,
           asset: order.asset,
           amount: order.quantity,
-          from: { ownerType: 'platform', ownerId: null, bucket: 'external_clearing' },
-          to: { ownerType: 'platform', ownerId: null, bucket: 'inventory' },
+          from: { ownerType: 'platform', ownerId: 'coinwave', bucket: 'external_clearing' },
+          to: { ownerType: 'platform', ownerId: 'coinwave', bucket: 'inventory' },
           allowNegativeSource: true,
           metadata: {
             orderReference: reference,
@@ -1359,7 +1381,7 @@ router.post(
           amount: order.quantity,
           from: {
             ownerType: 'platform',
-            ownerId: null,
+            ownerId: 'coinwave',
             bucket: 'inventory'
           },
           to: {
@@ -1497,12 +1519,12 @@ router.post(
         amount,
         from: {
           ownerType: 'platform',
-          ownerId: null,
+          ownerId: 'coinwave',
           bucket: 'external_clearing'
         },
         to: {
           ownerType: 'platform',
-          ownerId: null,
+          ownerId: 'coinwave',
           bucket: 'inventory'
         },
         allowNegativeSource: true,

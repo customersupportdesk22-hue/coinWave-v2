@@ -313,7 +313,7 @@ th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .
 .cta-panel{border:1px solid #1f3a7a;box-shadow:0 0 80px #2864e833}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.tick-track{animation:none}}
 </style>
-</head>
+<script src="/ui.js"></script></head>
 <body>
   <header class="header">
     <div class="wrap">
@@ -388,7 +388,7 @@ th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .
               <tr>
                 <th class="hide-sm" scope="col">#</th>
                 <th scope="col">Asset</th>
-                <th class="num" scope="col">Price (USD)</th>
+                <th class="num" scope="col">Price</th>
                 <th class="num" scope="col">24h change</th>
               </tr>
             </thead>
@@ -589,10 +589,10 @@ th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .
     var h = st.pos[sym] || { qty: 0, cost: 0 };
     if (side === 'buy') {
       if (a > st.cash + 0.005) return toast('Not enough demo balance. Lower the amount or reset the demo.');
-      st.cash -= a; h.qty += a / p; h.cost += a; st.pos[sym] = h; toast('Bought ' + qty(a / p) + ' ' + sym + ' (demo)');
+      st.cash -= a; h.qty += a / p; h.cost += a; st.pos[sym] = h; cwPop('Demo buy complete', qty(a / p) + ' ' + sym, 'Your profit or loss shows when you sell.');
     } else {
       if (h.qty <= 0) return toast('You hold no ' + sym + ' in the demo. Tap Buy first.');
-      var q = Math.min(h.qty, a / p), frac = q / h.qty; st.cash += q * p; h.cost -= h.cost * frac; h.qty -= q; if (h.qty < 1e-9) { h.qty = 0; h.cost = 0; } st.pos[sym] = h; toast('Sold ' + qty(q) + ' ' + sym + ' (demo)');
+      var q = Math.min(h.qty, a / p), frac = q / h.qty, pl = q * p - h.cost * frac; st.cash += q * p; h.cost -= h.cost * frac; h.qty -= q; if (h.qty < 1e-9) { h.qty = 0; h.cost = 0; } st.pos[sym] = h; cwPop(pl > 0.005 ? 'You won' : pl < -0.005 ? 'You lost' : 'Break even', (pl > 0.005 ? '+$' : pl < -0.005 ? '−$' : '$') + Math.abs(pl).toFixed(2), 'Demo: sold ' + qty(q) + ' ' + sym, pl > 0.005 ? 'good' : pl < -0.005 ? 'bad' : '');
     }
     save(); render();
   }
@@ -609,7 +609,7 @@ th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .
   $('dtClose').onclick = function () { modal(false); };
   $('dtModal').addEventListener('click', function (e) { if (e.target === this) modal(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') modal(false); });
-  $('dtReset').onclick = function () { if (confirm('Reset your demo balance to ' + kes(START, 0) + ' and clear demo holdings?')) { st = { cash: START, pos: {} }; save(); render(); } };
+  $('dtReset').onclick = async function () { if (await cwConfirm('Reset demo balance?', 'Balance returns to ' + kes(START, 0) + ' and demo holdings are cleared.', 'Reset')) { st = { cash: START, pos: {} }; save(); render(); } };
   window.addEventListener('resize', draw);
 
   pollMarkets().then(function () { return history(); });

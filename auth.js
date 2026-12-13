@@ -686,6 +686,25 @@ router.get(
 // EXPORTS FOR OTHER COINWAVE ROUTERS
 // --------------------------------------------------
 
+// Customers can change their name and phone number.
+router.patch('/me', limit, ready, async (req, res) => {
+  try {
+    const user = await authUser(req);
+    if (!user) return res.status(401).json({ error: 'Please log in.' });
+    const name = String(req.body?.name || '').trim();
+    const phone = String(req.body?.phone || '').replace(/[^\d+]/g, '');
+    if (name.length < 2 || name.length > 80) return res.status(400).json({ error: 'Enter your full name.' });
+    if (phone && !/^\+[1-9]\d{6,14}$/.test(phone)) return res.status(400).json({ error: 'Enter the phone with country code, e.g. +254712345678.' });
+    user.name = name;
+    user.phone = phone;
+    await user.save();
+    return res.json({ user: publicUser(user) });
+  } catch (error) {
+    console.error('Profile update error:', error.message);
+    return res.status(500).json({ error: 'Could not save your details.' });
+  }
+});
+
 router.authUser = authUser;
 router.isAdmin = isAdmin;
 router.getRole = getRole;

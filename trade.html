@@ -19,14 +19,14 @@ button{font:inherit;cursor:pointer}.top{height:58px;background:var(--bar);displa
 .note{margin-top:12px;padding:11px;border-radius:10px;font-size:12px;line-height:1.5;background:#2a2410;border:1px solid #5b4a1c;color:#f1d38a}.note.ok{background:#0d2a28;border-color:#1b5b52;color:#9fe9d4}
 .sec{padding:14px 12px}.sec h3{margin:0 0 8px;font-size:13px;letter-spacing:.5px}.tr{display:flex;justify-content:space-between;gap:8px;padding:10px;margin-bottom:6px;background:#0c1a40;border:1px solid #1a3270;border-radius:10px;font-size:12px}.tr b{display:block;font-size:13px}.tr small{color:var(--muted)}.empty{color:var(--muted);font-size:12px}.reset{margin-top:8px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:7px 10px;font-size:11px}
 .bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;height:68px;background:var(--bar);border-top:1px solid #16306b;display:grid;grid-template-columns:repeat(5,1fr);z-index:7;padding-bottom:env(safe-area-inset-bottom)}.bottom a,.bottom button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;text-decoration:none;color:var(--muted);font-size:10px;font-weight:800;background:none;border:0}.bottom .on{color:#4a8dff}.bottom span{font-size:19px}
-.back{position:fixed;inset:0;background:#000a;z-index:10;display:none}.back.show{display:block}.drawer{position:absolute;right:0;top:0;bottom:0;width:min(330px,82vw);background:#0b1636;border-left:1px solid var(--line);display:flex;flex-direction:column}.dh{padding:22px 18px;border-bottom:1px solid var(--line)}.dh b{display:block;color:var(--gold);margin-top:5px}.drawer a{padding:18px;color:#eaf0ff;text-decoration:none;border-bottom:1px solid #16306b;font-weight:700}.drawer .lo{margin-top:auto;color:#ff7a88;border-top:1px solid var(--line)}
+.back{position:fixed;inset:0;background:#000a;z-index:10;display:none}.back.show{display:block}.drawer{position:absolute;right:0;top:0;bottom:0;width:100%;background:#0b1636;border-left:1px solid var(--line);display:flex;flex-direction:column}.dh{padding:22px 18px;border-bottom:1px solid var(--line)}.dh b{display:block;color:var(--gold);margin-top:5px}.drawer a{padding:18px;color:#eaf0ff;text-decoration:none;border-bottom:1px solid #16306b;font-weight:700}.drawer .lo{margin-top:auto;color:#ff7a88;border-top:1px solid var(--line)}
 .bar{height:4px;border-radius:4px;background:#14285c;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);transition:width .5s linear}.pl{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}.res{position:fixed;inset:0;z-index:13;display:none;align-items:center;justify-content:center;background:#000a}.res.show{display:flex}.rc{width:min(300px,86vw);text-align:center;padding:26px 20px;border-radius:18px;background:#0b1636;border:2px solid var(--line);animation:pop .35s ease}.rc.win{border-color:var(--green)}.rc.loss{border-color:var(--red)}.rc small{color:var(--muted)}.rc b{display:block;font-size:34px;margin:8px 0}.rc button{margin-top:12px;border:0;border-radius:10px;background:var(--blue);color:#fff;padding:10px 26px;font-weight:800}@keyframes pop{from{transform:scale(.8);opacity:0}}.toast{position:fixed;left:12px;right:12px;bottom:80px;max-width:536px;margin:auto;background:#1b3a7c;border:1px solid #3d63b5;border-radius:12px;padding:12px;z-index:12;display:none;font-size:13px}.toast.show{display:block}
-</style></head><body>
+</style><script src="/ui.js"></script></head><body>
 <header class="top"><div class="brand">COIN<span>WAVE</span></div>
 <button class="acct demo" id="acct" type="button" aria-label="Switch account"><div><small id="modeLbl">DEMO</small><b id="bal">$10,000.00</b></div><span>⇅</span></button>
 <div style="display:flex;gap:8px"><button class="dep" onclick="location.href='/deposit'">+ Deposit</button><button class="menu" id="openMenu" aria-label="Menu">☰</button></div></header>
 <section class="assetbar"><select id="asset" aria-label="Asset"></select><div class="q"><b id="price">—</b><small id="chg"></small></div></section>
-<div class="tf" id="tf"><button data-s="5">5s</button><button data-s="15" class="on">15s</button><button data-s="30">30s</button><button data-s="60">1m</button><span class="st" id="st"><i></i><span id="stt">Connecting…</span></span></div>
+<div class="tf" id="tf"><button data-s="60" data-i="1m" class="on">1m</button><button data-s="300" data-i="5m">5m</button><button data-s="900" data-i="15m">15m</button><button data-s="3600" data-i="1h">1H</button><span class="st" id="st"><i></i><span id="stt">Connecting…</span></span></div>
 <div class="chart"><canvas id="cv"></canvas></div>
 <main class="panel"><div class="tf" id="ttype" style="padding:0 0 12px;background:none"><button data-t="spot" class="on">Spot Buy / Sell</button><button data-t="timed">Timed Up / Down</button></div><div class="row"><div class="fld" id="fTime"><label>EXPIRY TIME</label><div class="step"><button id="tm">−</button><input id="time" readonly value="1m"><button id="tp">+</button></div></div>
 <div class="fld"><label id="aLbl">INVESTMENT (USD)</label><div class="step"><button id="am">−</button><input id="amt" inputmode="decimal" value="10"><button id="ap">+</button></div></div></div>
@@ -37,13 +37,13 @@ button{font:inherit;cursor:pointer}.top{height:58px;background:var(--bar);displa
 <section class="sec"><h3 id="openH">POSITIONS</h3><div id="open" class="empty">No open trades.</div></section>
 <section class="sec"><h3 id="histH">RECENT RESULTS</h3><div id="hist" class="empty">No results yet.</div><button class="reset" id="reset">Reset demo balance</button></section>
 <nav class="bottom"><a href="/trade" class="on"><span>▥</span>Trade</a><a href="/profile"><span>♙</span>Account</a><a href="/activity"><span>◷</span>History</a><a href="/deposit"><span>＄</span>Deposit</a><button id="more"><span>⋯</span>More</button></nav>
-<div class="back" id="drawer"><aside class="drawer"><div class="dh"><strong id="uname">CoinWave account</strong><b id="dbal"></b></div><a href="/profile">Profile</a><a href="/deposit">Deposit (M-Pesa)</a><a href="/activity">History</a><a href="/wallet">Wallet</a><a href="/markets">Markets</a><a href="#" class="lo" id="logout">Log out</a></aside></div>
+<div class="back" id="drawer"><aside class="drawer"><div class="dh"><strong id="uname">CoinWave account</strong><b id="dbal"></b></div><a href="/chat">Live chat &amp; AI assistant</a><a href="/withdraw">Withdraw</a><a href="/profile">Profile</a><a href="/deposit">Deposit (M-Pesa)</a><a href="/activity">History</a><a href="/wallet">Wallet</a><a href="/markets">Markets</a><a href="#" class="lo" id="logout">Log out</a></aside></div>
 <div class="res" id="res"><div class="rc" id="rc"><small id="rT"></small><b id="rV"></b><small id="rD"></small><br><button id="rOk">OK</button></div></div><div class="toast" id="toast"></div>
 <script>
 (function(){'use strict';
 var $=function(i){return document.getElementById(i)},PAYOUT=.84,START=10000,KEY='cw_demo_usd_v2',MIN=1,MAXREAL=100000;
 var COINS=[['BTC','BTCUSDT','Bitcoin'],['ETH','ETHUSDT','Ethereum'],['SOL','SOLUSDT','Solana'],['BNB','BNBUSDT','BNB'],['XRP','XRPUSDT','XRP'],['DOGE','DOGEUSDT','Dogecoin'],['ADA','ADAUSDT','Cardano'],['LTC','LTCUSDT','Litecoin']];
-var ttype='spot',TIMES=[30,60,120,300],ti=1,tfSec=15,sym='BTC',demo=true,realUsd=null,realKes=null,kesRate=null,authed=false;
+var ttype='spot',TIMES=[30,60,120,300],ti=1,tfSec=60,tfInt='1m',sym='BTC',demo=true,realUsd=null,realKes=null,kesRate=null,authed=false;
 var price={},open24={},candles=[],ws=null,wsOk=false,lastTick=0,st=load();
 function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.cash==='number'){s.pos=s.pos||{};return s}}catch(e){}return{cash:START,open:[],hist:[],pos:{}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
@@ -58,7 +58,7 @@ COINS.forEach(function(c){var o=document.createElement('option');o.value=c[0];o.
 function bal(){return demo?st.cash:(realUsd||0)}
 function renderBal(){var b=demo?usd(st.cash):(realKes==null?'KSh —':kes(realKes));$('bal').textContent=b;$('modeLbl').textContent=demo?'DEMO ACCOUNT':'LIVE ACCOUNT';$('acct').className='acct'+(demo?' demo':'');$('dbal').textContent=b+(demo?' (Demo)':' (Live)')+(!demo&&realUsd!=null?' ≈ '+usd(realUsd):'');$('reset').style.display=demo?'':'none';
  var n=$('note');if(demo){n.className='note ok';n.textContent='Demo account: live market prices with practice money. Nothing here uses real funds.'}
- else{n.className='note';n.textContent=authed?'Live account: Buy and Sell create a real order at the quoted price. Orders are reviewed and settled by the CoinWave team, so they are not instant. Deposit with M-Pesa to fund your wallet.':'Sign in to trade with your live account.'}
+ else{n.className='note';n.textContent=authed?'Live account: Buy and Sell happen instantly at the quoted price. Deposit with M-Pesa to fund your wallet.':'Sign in to trade with your live account.'}
  $('up').disabled=$('down').disabled=false;modeUI()}
 var lastMode=null;
 function modeUI(){var timed=demo&&ttype==='timed',key=demo+ttype+sym;if(lastMode===key)return;lastMode=key;var ch=$('chips');ch.innerHTML='';
@@ -74,13 +74,14 @@ $('acct').onclick=function(){demo=!demo;lastMode=null;amt.value=demo?10:1000;if(
 
 /* ---------- market feed ---------- */
 function setStatus(ok,t){$('st').className='st'+(ok?' ok':'');$('stt').textContent=t}
-function onTick(s,p,t){if(!(p>0))return;price[s]=p;lastTick=Date.now();if(s===sym){pushTick(p,t||Date.now());drawPrice();draw()}}
+function onTick(s,p,t){if(!(p>0))return;price[s]=p;lastTick=Date.now();if(s===sym){pushTick(p,t||Date.now());drawPrice()}}
 function connectWS(){try{ws=new WebSocket('wss://stream.binance.com:9443/stream?streams='+COINS.map(function(c){return c[1].toLowerCase()+'@miniTicker'}).join('/'));
  ws.onopen=function(){wsOk=true;setStatus(true,'Live')};
  ws.onmessage=function(m){try{var d=JSON.parse(m.data).data;var c=COINS.find(function(x){return x[1]===d.s});if(c){open24[c[0]]=Number(d.o);onTick(c[0],Number(d.c),d.E)}}catch(e){}};
  ws.onclose=ws.onerror=function(){wsOk=false;setStatus(false,'Reconnecting…');setTimeout(connectWS,4000)}}catch(e){wsOk=false}}
 async function pollMarkets(){if(wsOk&&Date.now()-lastTick<15000)return;try{var r=await fetch('/api/markets',{cache:'no-store'});if(!r.ok)throw 0;var d=await r.json();d.forEach(function(c){var s=String(c.symbol).toUpperCase();if(COINS.some(function(x){return x[0]===s})){if(c.change24h!=null&&c.price)open24[s]=c.price/(1+c.change24h/100);onTick(s,Number(c.price))}});setStatus(true,'Live (delayed)')}catch(e){setStatus(false,'Feed unavailable')}}
-async function seed(){candles=[];draw();if(tfSec!==60)return;var c=COINS.find(function(x){return x[0]===sym});try{var r=await fetch('https://api.binance.com/api/v3/klines?symbol='+c[1]+'&interval=1m&limit=60');var k=await r.json();if(Array.isArray(k)){candles=k.map(function(x){return{t:x[0]/1000|0,o:+x[1],h:+x[2],l:+x[3],c:+x[4]}})}}catch(e){}draw()}
+async function seed(){candles=[];draw();var want=sym+tfInt,c=COINS.find(function(x){return x[0]===sym}),q='/api/v3/klines?symbol='+c[1]+'&interval='+tfInt+'&limit=80';
+ for(var h of ['https://api.binance.com','https://data-api.binance.vision']){try{var r=await fetch(h+q);var k=await r.json();if(want!==sym+tfInt)return;if(Array.isArray(k)){candles=k.map(function(x){return{t:x[0]/1000|0,o:+x[1],h:+x[2],l:+x[3],c:+x[4]}});break}}catch(e){}}draw()}
 function pushTick(p,ms){var b=Math.floor(ms/1000/tfSec)*tfSec,last=candles[candles.length-1];
  if(!last||last.t<b){var o=last?last.c:p;candles.push({t:b,o:o,h:Math.max(p,o),l:Math.min(p,o),c:p});if(candles.length>120)candles.shift()}
  else{last.c=p;if(p>last.h)last.h=p;if(p<last.l)last.l=p}}
@@ -104,9 +105,17 @@ function upd(){$('time').value=fmtT(TIMES[ti]);$('ret').textContent=usd(A()*(1+P
 $('tm').onclick=function(){ti=Math.max(0,ti-1);upd()};$('tp').onclick=function(){ti=Math.min(TIMES.length-1,ti+1);upd()};
 $('am').onclick=function(){var k=demo?(ttype==='spot'?50:5):500;amt.value=Math.max(demo?MIN:k,A()-k);upd()};$('ap').onclick=function(){amt.value=A()+(demo?(ttype==='spot'?50:5):500);upd()};amt.oninput=upd;
 
-document.querySelectorAll('#tf button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#tf button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');tfSec=+b.dataset.s;seed()}});
+document.querySelectorAll('#tf button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#tf button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');tfSec=+b.dataset.s;tfInt=b.dataset.i;seed()}});
 $('asset').onchange=function(){sym=$('asset').value;seed();drawPrice();renderBal()};
 var busy=false;
+var held={},heldAt=0;
+// Average cost of each coin, from the customer's completed real orders only.
+async function loadHeld(){if(!authed||Date.now()-heldAt<30000)return;heldAt=Date.now();try{var all=[],pg=1,pages=1;
+ do{var r=await fetch('/api/orders/my?status=completed&limit=100&page='+pg,{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;var d=await r.json();all=all.concat(d.orders||[]);pages=(d.pagination||{}).pages||1}while(++pg<=pages);
+ var m={};all.reverse().forEach(function(o){var h=m[o.asset]||(m[o.asset]={qty:0,cost:0}),q=+o.quantity;if(o.side==='buy'){h.qty+=q;h.cost+=+o.totalFiat}else if(h.qty>0){var f=Math.min(1,q/h.qty);h.cost-=h.cost*f;h.qty-=h.qty*f}});held=m}catch(e){}}
+function signed(n){return(n>=0?'Profit +':'Loss −')+kes(Math.abs(n))}
+function holding(){var h=held[sym],p=price[sym];if(!h||!(h.qty>1e-8)||!p||!kesRate)return'';return'You hold '+qf(h.qty)+' '+sym+'. '+signed(h.qty*p*kesRate-h.cost)+' at the current price.'}
+function orderProfit(side,q){var h=held[sym];if(side==='sell'){if(!h||!(h.qty>1e-8)||+q.quantity>h.qty+1e-8)return'';return'\nEstimated '+signed(+q.totalFiat-h.cost*(+q.quantity/h.qty))}var t=holding();return t?'\n'+t:''}
 async function liveOrder(side){if(busy)return;if(!authed){location.href='/login?next=%2Ftrade';return}
  var p=price[sym],a=A();if(!p)return toast('Waiting for a live price. Try again in a moment.');
  if(!kesRate){await loadWallet();if(!kesRate)return toast('Trading is not available yet: the KES rate has not been set by CoinWave.')}
@@ -116,19 +125,19 @@ async function liveOrder(side){if(busy)return;if(!authed){location.href='/login?
  try{var body=JSON.stringify({side:side,asset:sym,quantity:qty}),h={'Content-Type':'application/json'};
   var r=await fetch('/api/orders/quote',{method:'POST',credentials:'same-origin',headers:h,body:body}),d=await r.json().catch(function(){return{}});
   if(r.status===401){location.href='/login?next=%2Ftrade';return}if(!r.ok)throw Error(d.error||d.message||'Could not get a quote.');
-  var q=d.quote;if(!confirm((side==='buy'?'Buy ':'Sell ')+q.quantity+' '+sym+'\nPrice: $'+Number(q.priceUsd).toLocaleString('en-US')+'\nFee: $'+Number(q.feeUsd).toFixed(2)+'\nTotal: '+kes(q.totalFiat)+'\n\nOrders are reviewed and settled by the CoinWave team. Place this order?'))return;
+  var q=d.quote;heldAt=0;await loadHeld();if(!await cwConfirm((side==='buy'?'Buy ':'Sell ')+q.quantity+' '+sym,'Price: $'+Number(q.priceUsd).toLocaleString('en-US')+'\nFee: $'+Number(q.feeUsd).toFixed(2)+'\nTotal: '+kes(q.totalFiat)+orderProfit(side,q)+'','Confirm '+(side==='buy'?'buy':'sell')))return;
   h['Idempotency-Key']='cw'+Date.now()+Math.random().toString(36).slice(2,10);
   r=await fetch('/api/orders',{method:'POST',credentials:'same-origin',headers:h,body:body});d=await r.json().catch(function(){return{}});
   if(!r.ok)throw Error(d.error||d.message||'Order could not be placed.');
-  toast('Order placed');location.href='/order?reference='+encodeURIComponent(d.order.reference)}
+  heldAt=0;await loadWallet();await loadHeld();await cwPop(side==='buy'?'Bought':'Sold',qf(+d.order.quantity)+' '+sym,(side==='buy'?'Paid ':'You received ')+kes(d.order.totalFiat)+'\n'+holding(),'good')}
  catch(e){toast(e.message||'Something went wrong. Please try again.')}finally{busy=false;$('up').disabled=$('down').disabled=false}}
 function qf(n){return n>=1?n.toFixed(4):n.toFixed(6)}
 function spotTrade(side,all){var p=price[sym],a=A();if(!p)return toast('Waiting for a live price. Try again in a moment.');var h=st.pos[sym]||{qty:0,cost:0};
  if(side==='buy'){if(a<MIN)return toast('Minimum amount is $'+MIN+'.');if(a>st.cash+.001)return toast('Not enough demo balance.');
-  st.cash=Math.round((st.cash-a)*100)/100;h.qty+=a/p;h.cost+=a;st.pos[sym]=h;toast('Bought '+qf(a/p)+' '+sym+' at '+px(p))}
+  st.cash=Math.round((st.cash-a)*100)/100;h.qty+=a/p;h.cost+=a;st.pos[sym]=h;cwPop('Demo buy complete',qf(a/p)+' '+sym,'Bought at '+px(p)+'. Your profit or loss shows when you sell.')}
  else{if(h.qty<=0)return toast('You hold no '+sym+'. Buy first.');var q=all?h.qty:Math.min(h.qty,a/p);if(!(q>0)||(!all&&a<MIN))return toast('Enter an amount to sell.');
   var frac=q/h.qty,cp=h.cost*frac,get=q*p,pl=get-cp;st.cash=Math.round((st.cash+get)*100)/100;h.qty-=q;h.cost-=cp;if(h.qty<1e-9){h.qty=0;h.cost=0}st.pos[sym]=h;
-  st.hist.unshift({kind:'spot',sym:sym,dir:'sell',stake:cp,entry:cp/q,close:p,qty:q,res:pl>=0?'win':'loss',pl:pl,at:Date.now()});st.hist=st.hist.slice(0,25);toast('Sold '+qf(q)+' '+sym+' · '+(pl>=0?'Profit ':'Loss ')+usd(Math.abs(pl)))}
+  st.hist.unshift({kind:'spot',sym:sym,dir:'sell',stake:cp,entry:cp/q,close:p,qty:q,res:pl>=0?'win':'loss',pl:pl,at:Date.now()});st.hist=st.hist.slice(0,25);cwPop(pl>0?'You won':pl<0?'You lost':'Break even',(pl>0?'+':pl<0?'−':'')+usd(Math.abs(pl)),'Demo: sold '+qf(q)+' '+sym+' at '+px(p),pl>0?'good':pl<0?'bad':'')}
  save();renderBal();renderTrades()}
 var spotSig='';
 function renderSpot(){var el=$('open'),keys=Object.keys(st.pos).filter(function(k){return st.pos[k]&&st.pos[k].qty>0}),sig=keys.join(',');
@@ -147,7 +156,7 @@ function settle(){var now=Date.now(),ch=false;st.open=st.open.filter(function(t)
  var res=p===t.entry?'tie':((p>t.entry)===(t.dir==='up')?'win':'loss'),pay=res==='win'?t.stake*(1+PAYOUT):res==='tie'?t.stake:0;st.cash=Math.round((st.cash+pay)*100)/100;
  st.hist.unshift({sym:t.sym,dir:t.dir,stake:t.stake,entry:t.entry,close:p,res:res,pl:pay-t.stake,at:now});st.hist=st.hist.slice(0,25);ch=true;showResult(res,pay-t.stake,t.sym);return false});
  if(ch){save();renderBal();renderTrades()}else renderOpen()}
-function renderOpen(){if(demo&&ttype==='spot')return renderSpot();var el=$('open');if(!demo||!st.open.length){el.className='empty';el.textContent=demo?'No open trades.':'Open trades appear here on the demo account.';return}el.className='';el.innerHTML='';
+function renderOpen(){if(!demo){loadHeld();var t=holding();if(t){$('open').className='empty';$('open').textContent=t;return}}if(demo&&ttype==='spot')return renderSpot();var el=$('open');if(!demo||!st.open.length){el.className='empty';el.textContent=demo?'No open trades.':'Open trades appear here on the demo account.';return}el.className='';el.innerHTML='';
  st.open.forEach(function(t){var left=Math.max(0,Math.ceil((t.exp-Date.now())/1000)),p=price[t.sym]||t.entry,win=(p>t.entry)===(t.dir==='up')&&p!==t.entry,tie=p===t.entry,pl=tie?0:win?t.stake*PAYOUT:-t.stake,pct=Math.min(100,100-left/t.dur*100),d=document.createElement('div');d.className='tr';d.style.display='block';
  d.innerHTML='<div style="display:flex;justify-content:space-between"><div><b>'+t.sym+'/USD · '+(t.dir==='up'?'▲ Up · Buy':'▼ Down · Sell')+'</b><small>Entry '+px(t.entry)+' → Now '+px(p)+'</small></div><div style="text-align:right"><div class="pl '+(tie?'':win?'up':'dn')+'">'+(pl>=0?'+':'-')+usd(Math.abs(pl))+'</div><small>'+fmtClock(left)+' left · stake '+usd(t.stake)+'</small></div></div><div class="bar"><i style="width:'+pct+'%"></i></div>';el.appendChild(d)})}
 function fmtClock(sec){var m=Math.floor(sec/60),r=sec%60;return m+':'+(r<10?'0':'')+r}
@@ -156,7 +165,7 @@ $('rOk').onclick=function(){$('res').classList.remove('show')};
 function renderTrades(){renderOpen();var el=$('hist');if(!demo){el.className='empty';el.innerHTML='Your real deposits and orders are listed under <a href="/activity" style="color:#4a8dff">History</a>.';return}
  if(!st.hist.length){el.className='empty';el.textContent='No results yet.';return}el.className='';el.innerHTML='';
  st.hist.slice(0,8).forEach(function(h){var d=document.createElement('div');d.className='tr';d.innerHTML='<div><b>'+h.sym+'/USD · '+(h.kind==='spot'?'Sold '+qf(h.qty):(h.dir==='up'?'▲ Up · Buy':'▼ Down · Sell'))+'</b><small>'+px(h.entry)+' → '+px(h.close)+'</small></div><div style="text-align:right"><b class="'+(h.res==='win'?'up':h.res==='loss'?'dn':'')+'">'+(h.pl>=0?'+':'')+usd(h.pl)+'</b><small>'+h.res.toUpperCase()+'</small></div>';el.appendChild(d)})}
-$('reset').onclick=function(){if(confirm('Reset demo balance to '+usd(START)+' and clear demo trades?')){st={cash:START,open:[],hist:[],pos:{}};save();renderBal();renderTrades()}};
+$('reset').onclick=async function(){if(await cwConfirm('Reset demo balance?','Balance returns to '+usd(START)+' and demo trades are cleared.','Reset')){st={cash:START,open:[],hist:[],pos:{}};save();renderBal();renderTrades()}};
 
 document.querySelectorAll('#ttype button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#ttype button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');ttype=b.dataset.t;amt.value=ttype==='spot'?100:10;lastMode=null;renderBal();renderTrades()}});
 /* ---------- menu ---------- */
@@ -166,6 +175,6 @@ $('logout').onclick=async function(e){e.preventDefault();try{await fetch('/api/a
 
 /* ---------- boot ---------- */
 upd();renderBal();renderTrades();connectWS();pollMarkets();seed();loadMe().then(loadWallet);
-setInterval(pollMarkets,10000);setInterval(settle,500);setInterval(function(){if(wsOk&&Date.now()-lastTick>20000)setStatus(false,'No data')},5000);setInterval(function(){if(price[sym]){pushTick(price[sym],Date.now());draw()}},1000);
+setInterval(function(){if(!demo)renderOpen()},1000);setInterval(pollMarkets,10000);setInterval(settle,500);setInterval(function(){if(wsOk&&Date.now()-lastTick>20000)setStatus(false,'No data')},5000);setInterval(function(){if(price[sym]){pushTick(price[sym],Date.now());draw()}},1000);
 })();
 </script></body></html>

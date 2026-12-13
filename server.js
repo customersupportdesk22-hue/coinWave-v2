@@ -237,6 +237,18 @@ app.get('/profile', (req, res) => {
   sendFirst(res, ['profile.html'], true);
 });
 
+app.get('/chat', (req, res) => {
+  sendFirst(res, ['chat.html'], true);
+});
+
+app.get('/banks.js', (req, res) => {
+  sendFirst(res, ['banks.js']);
+});
+
+app.get('/withdraw', (req, res) => {
+  sendFirst(res, ['withdraw.html'], true);
+});
+
 app.get('/trade', (req, res) => {
   sendFirst(res, ['trade.html'], true);
 });
@@ -325,6 +337,11 @@ app.get('/discover/:page', (req, res) => {
 app.get(['/style.css', '/css/style.css'], (req, res) => {
   res.set('Cache-Control', 'no-cache');
   sendFirst(res, ['style.css', 'css/style.css']);
+});
+
+app.get(['/ui.js', '/theme.css'], (req, res) => {
+  res.set('Cache-Control', 'no-cache');
+  sendFirst(res, [req.path.slice(1)]);
 });
 
 app.get(['/app.js', '/js/app.js'], (req, res) => {
@@ -442,7 +459,7 @@ app.get('/api/wallet/me', requireDatabase, async (req, res, next) => {
     const markets = Array.isArray(cache.data) ? cache.data : [];
     const prices = new Map(markets.map(coin => [String(coin.symbol || '').toUpperCase(), numberOrNull(coin.price)]));
     const tradingConfigDoc = await ordersRoutes.TradingConfig.findOne({ key: 'trading' }).lean();
-    const kesPerUsd = Number(tradingConfigDoc && tradingConfigDoc.value && tradingConfigDoc.value.kesPerUsd);
+    const kesPerUsd = Number((tradingConfigDoc && tradingConfigDoc.value && tradingConfigDoc.value.kesPerUsd) || (process.env.KES_PER_USD || '130.16'));
     const validKesRate = Number.isFinite(kesPerUsd) && kesPerUsd > 0 ? kesPerUsd : null;
     const grouped = new Map();
 
@@ -472,6 +489,8 @@ app.get('/api/wallet/me', requireDatabase, async (req, res, next) => {
 app.use('/api/deposits', requireDatabase, require('./deposits'));
 app.use('/api/admin', requireDatabase, require('./admin'));
 app.use('/api/orders', requireDatabase, ordersRoutes);
+app.use('/api/chat', requireDatabase, require('./chat'));
+app.use('/api/withdrawals', requireDatabase, require('./withdrawals'));
 
 // --------------------------------------------------
 // MARKET DATA CACHE
@@ -817,7 +836,7 @@ ordersRoutes.setMarketPriceProvider(async asset => {
 
 async function marketDataWithKesPrices(data) {
   const configDoc = await ordersRoutes.TradingConfig.findOne({ key: 'trading' }).lean();
-  const rate = Number(configDoc && configDoc.value && configDoc.value.kesPerUsd);
+  const rate = Number((configDoc && configDoc.value && configDoc.value.kesPerUsd) || (process.env.KES_PER_USD || '130.16'));
   const validRate = Number.isFinite(rate) && rate > 0 ? rate : null;
   return (Array.isArray(data) ? data : []).map(coin => ({
     ...coin,
