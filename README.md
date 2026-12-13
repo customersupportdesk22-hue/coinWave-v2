@@ -22,6 +22,11 @@ Copy `.env.example` to `.env` for local development and fill in your own values.
 | `SUPPORT_ADMIN_EMAIL` | Optional | Support-admin email addresses |
 | `CORS_ORIGINS` | Optional | Comma-separated trusted frontend origins |
 | `PORT` | No | Hosting platform port; defaults to 3000 |
+| `HASHPAY_ACCOUNT_ID` | Required for M-Pesa deposits | Your HashPay merchant account ID |
+| `HASHPAY_API_KEY` | Required for M-Pesa deposits | Private HashPay API key; server-side only |
+| `HASHPAY_WEBHOOK_SECRET` | Required for M-Pesa deposits | Secret used to verify HashPay webhook signatures |
+| `HASHPAY_MIN_DEPOSIT_KES` | No | Minimum deposit; defaults to KSh 100 |
+| `HASHPAY_MAX_DEPOSIT_KES` | No | Maximum deposit; defaults to KSh 100,000 |
 
 ## Run locally
 
@@ -48,3 +53,14 @@ The public market endpoint is `GET /api/markets`. The health endpoint is `GET /a
 ## Deployment notes
 
 Set the environment variables in your hosting dashboard, deploy from the repository's intended branch, then verify `/api/health` and `/api/markets`. Do not put secrets in frontend files, GitHub commits, or public asset directories.
+
+
+## HashPay M-Pesa deposits
+
+- Customer deposit page: `/deposit`.
+- HashPay STK initiation is handled server-side by `deposits.js`; the API key is never sent to the browser.
+- Configure the HashPay webhook URL as `https://YOUR-DOMAIN/api/deposits/webhook`.
+- The webhook signature must match the raw request body using the configured `HASHPAY_WEBHOOK_SECRET`.
+- Customer KES wallet balances are credited only after a matching `payment.success` webhook, including the expected account, reference, amount, phone number and checkout ID.
+- HashPay credentials must be entered in the hosting provider's environment settings, never committed to GitHub.
+- Do not enable real customer deposits until the HashPay merchant account, webhook delivery and required financial/legal approvals have been verified.
