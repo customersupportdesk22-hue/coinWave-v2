@@ -17,7 +17,7 @@
     return;
   }
 
-  function fmtPrice(c.priceKes) {
+  function fmtPrice(p) {
     if (p == null || !Number.isFinite(Number(p))) return '—';
     p = Number(p);
     if (p >= 1) return 'KSh ' + p.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -427,7 +427,7 @@
     c.live = true;
 
     if (c._p && c._p.isConnected) {
-      c._p.textContent = fmtPrice(p);
+      c._p.textContent = fmtPrice(c.priceKes);
       if (old != null && p !== Number(old)) flash(c._p, p > Number(old));
       var ch = change(c.change24h);
       c._c.textContent = ch.text;
