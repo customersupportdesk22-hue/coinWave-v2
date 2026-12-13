@@ -306,7 +306,7 @@
         var price = document.createElement('span');
         price.className = 'mover-price';
         price.setAttribute('aria-label', 'Current price');
-        price.textContent = money(c.price);
+        price.textContent = money(c.priceKes);
         var change = document.createElement('span');
         change.className = 'mover-change ' + (Number(c.change24h) >= 0 ? 'up' : 'down');
         change.textContent = (Number(c.change24h) > 0 ? '+' : '') + Number(c.change24h).toFixed(2) + '%';
