@@ -25,8 +25,8 @@ Copy `.env.example` to `.env` for local development and fill in your own values.
 | `HASHPAY_ACCOUNT_ID` | Required for M-Pesa deposits | Your HashPay merchant account ID |
 | `HASHPAY_API_KEY` | Required for M-Pesa deposits | Private HashPay API key; server-side only |
 | `HASHPAY_WEBHOOK_SECRET` | Required for M-Pesa deposits | Secret used to verify HashPay webhook signatures |
-| `HASHPAY_MIN_DEPOSIT_KES` | No | Minimum deposit; defaults to KSh 100 |
-| `HASHPAY_MAX_DEPOSIT_KES` | No | Maximum deposit; defaults to KSh 100,000 |
+| `HASHPAY_MIN_DEPOSIT_KES` | No | Minimum deposit; defaults to KSh 500 |
+| `HASHPAY_MAX_DEPOSIT_KES` | No | Maximum deposit; defaults to KSh 150,000 |
 
 ## Run locally
 

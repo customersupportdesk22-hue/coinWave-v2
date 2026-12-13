@@ -7,8 +7,8 @@ const auth = require('./auth');
 const ledger = require('./ledger');
 
 const router = express.Router();
-const MIN_DEPOSIT = Number(process.env.HASHPAY_MIN_DEPOSIT_KES) || 100;
-const MAX_DEPOSIT = Number(process.env.HASHPAY_MAX_DEPOSIT_KES) || 100000;
+const MIN_DEPOSIT = Number(process.env.HASHPAY_MIN_DEPOSIT_KES) || 500;
+const MAX_DEPOSIT = Number(process.env.HASHPAY_MAX_DEPOSIT_KES) || 150000;
 const ACCOUNT_ID = String(process.env.HASHPAY_ACCOUNT_ID || '').trim();
 const API_KEY = String(process.env.HASHPAY_API_KEY || '').trim();
 const WEBHOOK_SECRET = String(process.env.HASHPAY_WEBHOOK_SECRET || '').trim();
@@ -25,7 +25,8 @@ const depositSchema = new mongoose.Schema({
   receipt: { type: String, default: '' },
   status: { type: String, enum: ['initiating', 'pending', 'paid', 'failed', 'review'], default: 'initiating', index: true },
   paidAt: Date,
-  failureReason: String
+  failureReason: String,
+  failureKind: { type: String, default: '' }
 }, { timestamps: true });
 
 const Deposit = mongoose.models.CWDeposit || mongoose.model('CWDeposit', depositSchema);
@@ -36,6 +37,22 @@ function normalizePhone(value) {
   if (/^254[17]\d{8}$/.test(digits)) return digits;
   return '';
 }
+
+function reasonKind(reason) {
+  const r = String(reason || '');
+  if (/insufficient|low.*balance|balance.*low|not enough funds/i.test(r)) return 'insufficient';
+  if (/wrong.*pin|incorrect.*pin|invalid.*pin|pin.*incorrect|pin.*wrong|initiator information is invalid|initiator.*invalid|\b2001\b/i.test(r)) return 'wrong-pin';
+  if (/cancel/i.test(r)) return 'cancelled';
+  if (/no response|timeout|timed out|expire|\b1037\b|\b1038\b/i.test(r)) return 'noresponse';
+  return 'failed';
+}
+const REASON_TEXT = {
+  insufficient: 'The deposit was not completed because of insufficient M-Pesa balance. Top up and try again.',
+  'wrong-pin': 'The M-Pesa PIN entered was incorrect. Check your PIN and try again.',
+  cancelled: 'The M-Pesa request was cancelled. You can start a new deposit when you are ready.',
+  noresponse: 'We did not get a response from your phone. If the prompt is still showing, enter your PIN. Otherwise start a new deposit.',
+  failed: 'The deposit was not completed. No money was taken. Please try again.'
+};
 
 function validSignature(rawBody, signature) {
   if (!WEBHOOK_SECRET || !Buffer.isBuffer(rawBody)) return false;
@@ -118,6 +135,18 @@ router.post('/initiate', async (req, res) => {
   }
 });
 
+router.get('/status/:reference', async (req, res) => {
+  const user = await currentUser(req, res);
+  if (!user) return;
+  const reference = String(req.params.reference || '');
+  if (!/^CW[A-F0-9]{18}$/.test(reference)) return res.status(404).json({ error: 'Deposit not found.' });
+  const d = await Deposit.findOne({ reference, userId: String(user._id) }).select('reference amountKes status receipt failureKind').lean();
+  if (!d) return res.status(404).json({ error: 'Deposit not found.' });
+  res.set('Cache-Control', 'no-store');
+  return res.json({ reference: d.reference, amountKes: d.amountKes, status: d.status, receipt: d.receipt || '',
+    message: d.status === 'failed' ? (REASON_TEXT[d.failureKind] || REASON_TEXT.failed) : d.status === 'review' ? 'Your payment is being verified by our team. Your wallet is updated once it is confirmed.' : '' });
+});
+
 router.get('/mine', async (req, res) => {
   const user = await currentUser(req, res);
   if (!user) return;
@@ -137,6 +166,20 @@ router.post('/webhook', async (req, res) => {
     }
     const payload = req.body || {};
     if (payload.event !== 'payment.success' || String(payload.ResponseCode) !== '0') {
+      // payment.failed (cancelled, wrong PIN, insufficient balance, no response): tell the customer why.
+      const failRef = String(payload.TransactionReference || payload.reference || '');
+      const failCheckout = String(payload.CheckoutRequestID || '');
+      const query = /^CW[A-F0-9]{18}$/.test(failRef) ? { reference: failRef } : failCheckout ? { checkoutId: failCheckout } : null;
+      if (query && String(payload.AccountID || '') === ACCOUNT_ID) {
+        const pending = await Deposit.findOne(Object.assign({ status: 'pending' }, query));
+        if (pending) {
+          const reason = String(payload.ResultDesc || payload.ResponseDescription || payload.message || payload.reason || payload.ResultCode || '');
+          pending.status = 'failed';
+          pending.failureKind = reasonKind(reason);
+          pending.failureReason = reason.slice(0, 200);
+          await pending.save();
+        }
+      }
       return res.status(200).send('OK');
     }
     const accountId = String(payload.AccountID || '');

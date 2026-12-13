@@ -1,6 +1,149 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1222"><title>CoinWave | Deposit</title><style>
-:root{color-scheme:dark;--bg:#080e1c;--panel:#111b2d;--line:#26364d;--blue:#2864e8;--muted:#9aa9bd;--green:#16c784}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f7fb;font:15px Inter,system-ui,Arial,sans-serif}.top{height:66px;background:#101827;border-bottom:1px solid #1e2a3d;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:sticky;top:0}.brand{font-size:21px;font-weight:850;color:#fff;text-decoration:none}.brand span{color:#3678ff}.back{color:#c4d0df;text-decoration:none;font-size:13px}.wrap{width:min(520px,calc(100% - 26px));margin:28px auto 80px}.balance{background:linear-gradient(120deg,#142b50,#10203a);border:1px solid #29476e;border-radius:18px;padding:20px;margin-bottom:18px}.eyebrow{font-size:11px;color:#a9bad0;letter-spacing:1px;font-weight:800}.amount{font-size:30px;color:#4c8cff;font-weight:850;margin-top:7px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}.card h1{font-size:22px;margin:0 0 8px}.sub{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 20px}.field{display:grid;gap:8px;margin:16px 0}.field label{font-size:12px;color:#bdc9d9;font-weight:750}.field input{width:100%;height:52px;border:1px solid #33465f;background:#0b1424;color:#fff;border-radius:12px;padding:0 14px;font-size:17px;outline:none}.field input:focus{border-color:#4382ff;box-shadow:0 0 0 3px #4382ff22}.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.preset{background:#17253a;border:1px solid #30445e;border-radius:10px;padding:11px 4px;color:#dce7f5;font-weight:750}.preset.active{background:#1b3d78;border-color:#3979ef;color:white}.btn{width:100%;height:52px;background:linear-gradient(110deg,#3278ff,#2058d6);border:0;border-radius:12px;color:white;font-size:15px;font-weight:850;margin-top:8px}.btn:disabled{opacity:.55}.notice{background:#0d2130;border:1px solid #1b4a4b;color:#aee8d3;border-radius:12px;padding:13px;font-size:12px;line-height:1.6;margin-top:16px}.msg{font-size:13px;line-height:1.5;margin-top:14px;min-height:18px;color:#ff9da8}.msg.ok{color:#78e5b7}.history{margin-top:20px}.history h2{font-size:15px}.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #25354a;font-size:12px}.status{font-weight:800}.status.paid{color:#48d59b}.status.pending{color:#ffce68}.status.failed,.status.review{color:#ff8b9a}.small{color:#8494aa;font-size:11px;line-height:1.6;margin-top:14px}@media(max-width:420px){.card{padding:16px}.presets{grid-template-columns:repeat(3,1fr)}}
-</style></head><body><header class="top"><a class="brand" href="/trade">Coin<span>Wave</span></a><a class="back" href="/trade">← Trading</a></header><main class="wrap"><section class="balance"><div class="eyebrow">YOUR KES WALLET</div><div class="amount" id="balance">KSh —</div></section><section class="card"><h1>Deposit with M-Pesa</h1><p class="sub">Secure payment powered by HashPay. Enter your deposit amount and M-Pesa number to receive an STK Push on your phone.</p><div class="field"><label for="amount">DEPOSIT AMOUNT (KSh)</label><input id="amount" type="number" min="100" max="100000" step="1" inputmode="numeric" placeholder="e.g. 500"></div><div class="presets"><button class="preset" data-amount="100">KSh 100</button><button class="preset" data-amount="500">KSh 500</button><button class="preset" data-amount="1000">KSh 1,000</button></div><div class="field"><label for="phone">M-PESA PHONE NUMBER</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XXXXXXXX"></div><button class="btn" id="pay">Send M-Pesa prompt</button><div class="msg" id="message" role="status"></div><div class="notice">Your wallet is credited only after HashPay confirms a successful payment. Never share your M-Pesa PIN with anyone.</div><p class="small">Deposits are recorded in Kenyan shillings. Do not retry while a payment prompt is still pending.</p></section><section class="history"><h2>Recent deposits</h2><div id="history" class="sub">Loading deposit history…</div></section></main><script>
-(function(){'use strict';var $=id=>document.getElementById(id),amount=$('amount'),phone=$('phone'),pay=$('pay'),msg=$('message');function fmt(v){return 'KSh '+Number(v||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})}document.querySelectorAll('[data-amount]').forEach(b=>b.addEventListener('click',()=>{amount.value=b.dataset.amount;document.querySelectorAll('.preset').forEach(x=>x.classList.toggle('active',x===b))}));async function api(url,options){var r=await fetch(url,Object.assign({credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'}},options||{}));var d=await r.json().catch(()=>({}));if(r.status===401){location.href='/login?next=%2Fdeposit';throw Error('Please sign in to continue.')}if(!r.ok)throw Error(d.error||'Request failed');return d}async function refresh(){try{var w=await api('/api/wallet/me');var total=0;(w.balances||[]).forEach(x=>{if(x.asset==='KES')total+=Number(x.available||0)});$('balance').textContent=fmt(total);var h=await api('/api/deposits/mine');$('history').innerHTML='';if(!h.deposits.length){$('history').textContent='No deposits yet.';return}h.deposits.forEach(x=>{var row=document.createElement('div');row.className='row';var left=document.createElement('span');left.textContent=fmt(x.amountKes)+' · '+x.reference;var right=document.createElement('span');right.className='status '+x.status;right.textContent=x.status.toUpperCase();row.append(left,right);$('history').appendChild(row)})}catch(e){$('history').textContent=e.message}}pay.addEventListener('click',async()=>{pay.disabled=true;msg.className='msg';msg.textContent='Connecting securely to HashPay…';try{var d=await api('/api/deposits/initiate',{method:'POST',body:JSON.stringify({amount:amount.value,phone:phone.value})});msg.className='msg ok';msg.textContent=d.message+' Reference: '+d.reference;await refresh()}catch(e){msg.textContent=e.message}finally{pay.disabled=false}});refresh()})();
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080e1c"><title>CoinWave | Deposit</title><style>
+:root{color-scheme:dark;--bg:#080e1c;--bar:#0e1627;--panel:#111b2d;--panel2:#16233a;--line:#24344d;--blue:#2864e8;--blue2:#3678ff;--muted:#93a4bb;--text:#f4f7fb;--green:#16c784;--amber:#ffc24b;--red:#ff6b7a}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}
+.top{height:60px;background:var(--bar);border-bottom:1px solid #1b293f;display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:sticky;top:0;z-index:5}
+.brand{font-size:20px;font-weight:850;color:#fff;text-decoration:none;letter-spacing:-.02em}.brand span{color:var(--blue2)}
+.back{color:#fff;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;text-decoration:none}
+.wrap{width:min(520px,calc(100% - 24px));margin:16px auto 56px}
+.balance{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 14px}
+.eyebrow{font-size:11px;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.amount-big{font-size:26px;font-weight:800;color:var(--blue2);margin-top:2px}
+.chip-kes{background:#26364b;color:#e5edf7;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h1{font-size:19px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:14px 0 8px}
+.head label{font-size:12px;color:#c3cfdf;font-weight:700;letter-spacing:.04em}
+.head span{font-size:12px;color:var(--muted)}
+.stepper{display:flex;align-items:center;background:#0b1424;border:1px solid #33465f;border-radius:14px;height:60px;overflow:hidden}
+.stepper:focus-within{border-color:#4382ff;box-shadow:0 0 0 3px #4382ff22}
+.stepper button{width:56px;height:100%;background:var(--panel2);border:0;color:#fff;font-size:24px;font-weight:700}
+.stepper .cur{padding-left:14px;color:var(--muted);font-weight:700}
+.stepper input{flex:1;min-width:0;height:100%;background:transparent;border:0;outline:0;color:#fff;font-size:26px;font-weight:800;padding:0 8px;text-align:left}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.chip{background:#17253a;border:1px solid #30445e;border-radius:10px;padding:10px 2px;color:#dce7f5;font-weight:700;font-size:13px}
+.chip.on{background:#1b3d78;border-color:#3979ef;color:#fff}
+.field input{width:100%;height:52px;border:1px solid #33465f;background:#0b1424;color:#fff;border-radius:12px;padding:0 14px;font-size:17px;outline:none}
+.field input:focus{border-color:#4382ff;box-shadow:0 0 0 3px #4382ff22}
+.btn{width:100%;height:54px;background:linear-gradient(110deg,var(--blue2),#2058d6);border:0;border-radius:12px;color:#fff;font-size:16px;font-weight:800;margin-top:18px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:10px}
+.panel{display:none;margin-top:16px;border-radius:14px;padding:14px;border:1px solid var(--line);background:var(--panel2);font-size:14px}
+.panel.show{display:block}
+.panel b{display:block;font-size:15px;margin-bottom:2px}
+.panel.wait{border-color:#5b4a1d;background:#1d1a12}.panel.wait b{color:var(--amber)}
+.panel.ok{border-color:#1b5a43;background:#0e2119}.panel.ok b{color:var(--green)}
+.panel.bad{border-color:#5a2530;background:#241118}.panel.bad b{color:var(--red)}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--amber);border-top-color:transparent;border-radius:50%;margin-right:8px;vertical-align:-1px;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.steps{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.steps li{display:flex;gap:12px;align-items:flex-start;color:#c3cfdf;font-size:13px}
+.steps i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;color:#fff}
+.history{margin-top:22px}.history h2{font-size:15px;margin:0 0 6px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #1f2d43;font-size:13px}
+.row small{display:block;color:var(--muted);font-size:11px}
+.status{font-weight:800;font-size:12px;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.status.paid{background:#10281f;color:#48d59b}.status.pending,.status.initiating{background:#2a2412;color:var(--amber)}.status.failed,.status.review{background:#2b1620;color:var(--red)}
+.note{color:#8494aa;font-size:12px;line-height:1.6;margin-top:16px}
+</style></head><body>
+<header class="top"><a class="brand" href="/trade">Coin<span>Wave</span></a><a class="back" href="/trade">Trade</a></header>
+<main class="wrap">
+<section class="balance"><div><div class="eyebrow">WALLET BALANCE</div><div class="amount-big" id="balance">KSh —</div></div><span class="chip-kes">KES</span></section>
+<section class="card">
+<h1>Deposit with M-Pesa</h1>
+<p class="sub">Enter an amount and your M-Pesa number. You will get a prompt on your phone, and your wallet is credited automatically once payment is confirmed.</p>
+<div class="head"><label for="amount">AMOUNT</label><span>KSh 500 – KSh 150,000</span></div>
+<div class="stepper"><button type="button" id="minus" aria-label="Decrease amount">−</button><span class="cur">KSh</span><input id="amount" inputmode="numeric" autocomplete="off" value="1000" aria-label="Deposit amount in Kenyan shillings"><button type="button" id="plus" aria-label="Increase amount">+</button></div>
+<div class="chips" id="chips"><button type="button" class="chip" data-amount="500">500</button><button type="button" class="chip" data-amount="1000">1,000</button><button type="button" class="chip" data-amount="2500">2,500</button><button type="button" class="chip" data-amount="5000">5,000</button><button type="button" class="chip" data-amount="10000">10,000</button><button type="button" class="chip" data-amount="50000">50,000</button><button type="button" class="chip" data-amount="100000">100,000</button><button type="button" class="chip" data-amount="150000">Max</button></div>
+<div class="head"><label for="phone">M-PESA NUMBER</label><span>Prompt goes to this phone</span></div>
+<div class="field"><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX"></div>
+<div class="err" id="err" role="alert"></div>
+<button class="btn" id="pay" type="button">Deposit KSh 1,000</button>
+<div class="panel" id="panel" role="status" aria-live="polite"></div>
+<ol class="steps"><li><i>1</i><span>Tap Deposit. An M-Pesa prompt appears on your phone.</span></li><li><i>2</i><span>Enter your M-Pesa PIN to approve the payment.</span></li><li><i>3</i><span>Your wallet is credited automatically. No need to send a receipt.</span></li></ol>
+<p class="note">Only enter your PIN on the M-Pesa prompt on your phone. CoinWave never asks for your PIN. Do not start another deposit while a prompt is still waiting.</p>
+</section>
+<section class="history"><h2>Recent deposits</h2><div id="history" class="note">Loading…</div></section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var MIN = 500, MAX = 150000, STEP = 500;
+  var $ = function (id) { return document.getElementById(id); };
+  var amount = $('amount'), phone = $('phone'), pay = $('pay'), panel = $('panel'), err = $('err'), timer = null, busy = false;
+  function kes(v, d) { return 'KSh ' + Number(v || 0).toLocaleString('en-KE', { minimumFractionDigits: d ? 2 : 0, maximumFractionDigits: d ? 2 : 0 }); }
+  function num() { return Math.floor(Number(String(amount.value).replace(/[^0-9]/g, '')) || 0); }
+  function sync() {
+    var n = num(); pay.textContent = 'Deposit ' + kes(n);
+    document.querySelectorAll('.chip').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.amount) === n); });
+  }
+  function showPanel(kind, title, text, spin) {
+    panel.className = 'panel show ' + kind; panel.textContent = '';
+    var b = document.createElement('b');
+    if (spin) { var s = document.createElement('span'); s.className = 'spin'; b.appendChild(s); }
+    b.appendChild(document.createTextNode(title)); panel.appendChild(b);
+    if (text) { var t = document.createElement('span'); t.textContent = text; panel.appendChild(t); }
+  }
+  function setBusy(v) { busy = v; pay.disabled = v; }
+  async function api(url, options) {
+    var r = await fetch(url, Object.assign({ credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' } }, options || {}));
+    var d = await r.json().catch(function () { return {}; });
+    if (r.status === 401) { location.href = '/login?next=%2Fdeposit'; throw new Error('Please sign in to continue.'); }
+    if (!r.ok) throw new Error(d.error || 'Request failed');
+    return d;
+  }
+  async function refresh() {
+    try {
+      var w = await api('/api/wallet/me'), total = 0;
+      (w.balances || []).forEach(function (x) { if (x.asset === 'KES') total += Number(x.available || 0); });
+      $('balance').textContent = kes(total, true);
+    } catch (e) { /* signed-out users are redirected by api() */ }
+    try {
+      var h = await api('/api/deposits/mine'), box = $('history'); box.textContent = '';
+      if (!h.deposits.length) { box.textContent = 'No deposits yet.'; return; }
+      h.deposits.forEach(function (x) {
+        var row = document.createElement('div'); row.className = 'row';
+        var left = document.createElement('div'), a = document.createElement('b'), when = document.createElement('small');
+        a.textContent = kes(x.amountKes); when.textContent = new Date(x.paidAt || x.createdAt).toLocaleString('en-KE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (x.receipt ? ' · ' + x.receipt : '');
+        left.append(a, when);
+        var st = document.createElement('span'); st.className = 'status ' + x.status;
+        st.textContent = { paid: 'Completed', pending: 'Waiting', initiating: 'Waiting', failed: 'Not completed', review: 'In review' }[x.status] || x.status;
+        row.append(left, st); box.appendChild(row);
+      });
+    } catch (e) { $('history').textContent = e.message; }
+  }
+  function poll(ref, started) {
+    clearTimeout(timer);
+    timer = setTimeout(async function () {
+      try {
+        var d = await api('/api/deposits/status/' + encodeURIComponent(ref));
+        if (d.status === 'paid') { showPanel('ok', kes(d.amountKes) + ' added to your wallet', d.receipt ? 'M-Pesa receipt ' + d.receipt : ''); setBusy(false); refresh(); return; }
+        if (d.status === 'failed' || d.status === 'review') { showPanel('bad', d.status === 'review' ? 'Payment is being verified' : 'Deposit not completed', d.message); setBusy(false); refresh(); return; }
+      } catch (e) { /* keep waiting */ }
+      if (Date.now() - started > 240000) { showPanel('wait', 'Still waiting for confirmation', 'If you approved the prompt, your wallet updates automatically once M-Pesa confirms. You can leave this page.'); setBusy(false); refresh(); return; }
+      poll(ref, started);
+    }, 3000);
+  }
+  async function start() {
+    err.textContent = ''; var n = num(), p = phone.value.replace(/\s+/g, '');
+    if (n < MIN || n > MAX) { err.textContent = 'Enter an amount between ' + kes(MIN) + ' and ' + kes(MAX) + '.'; return; }
+    if (!/^(?:0|\+?254)[17]\d{8}$/.test(p)) { err.textContent = 'Enter a valid Safaricom number, for example 0712 345 678.'; return; }
+    try { localStorage.setItem('cw_phone', phone.value); } catch (e) {}
+    setBusy(true); showPanel('wait', 'Sending M-Pesa prompt…', '', true);
+    try {
+      var d = await api('/api/deposits/initiate', { method: 'POST', body: JSON.stringify({ amount: n, phone: p }) });
+      showPanel('wait', 'Check your phone', 'Enter your M-Pesa PIN to approve ' + kes(d.amount) + '. This page updates by itself.', true);
+      poll(d.reference, Date.now()); refresh();
+    } catch (e) { panel.className = 'panel'; err.textContent = e.message; setBusy(false); }
+  }
+  document.querySelectorAll('.chip').forEach(function (b) { b.addEventListener('click', function () { amount.value = b.dataset.amount; sync(); }); });
+  $('minus').onclick = function () { amount.value = Math.max(MIN, (num() || MIN) - STEP); sync(); };
+  $('plus').onclick = function () { amount.value = Math.min(MAX, (num() || 0) + STEP); sync(); };
+  amount.addEventListener('input', sync); pay.addEventListener('click', start);
+  try { phone.value = localStorage.getItem('cw_phone') || ''; } catch (e) {}
+  sync(); refresh();
+})();
 </script></body></html>
