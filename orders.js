@@ -683,7 +683,7 @@ const userId = getUserId(req);
 
     // Live trading stays closed until AUTO_TRADING=true is set on the server.
     if (process.env.AUTO_TRADING !== 'true' || config.tradingEnabled === false) {
-      throw httpError(503, 'LIVE_TRADING_CLOSED', 'Live trading is not open yet. Use the demo account.');
+      throw httpError(403, 'LIVE_TRADING_CLOSED', 'Live trading is not open yet. Use the demo account.');
     }
 
     const idempotencyKey = String(

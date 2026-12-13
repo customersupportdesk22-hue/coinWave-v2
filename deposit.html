@@ -28,7 +28,7 @@ button,input{font:inherit}button{cursor:pointer}
 .chip.on{background:#1b3d78;border-color:#3979ef;color:#fff}
 .field input{width:100%;height:52px;border:1px solid #33465f;background:#0b1424;color:#fff;border-radius:12px;padding:0 14px;font-size:17px;outline:none}
 .field input:focus{border-color:#4382ff;box-shadow:0 0 0 3px #4382ff22}
-.btn{width:100%;height:54px;background:linear-gradient(110deg,var(--blue2),#2058d6);border:0;border-radius:12px;color:#fff;font-size:16px;font-weight:800;margin-top:18px}
+.btn{width:100%;height:54px;background:var(--green);border:0;border-radius:12px;color:#04210f;font-size:16px;font-weight:800;margin-top:18px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .err{color:var(--red);font-size:13px;min-height:18px;margin-top:10px}
 .panel{display:none;margin-top:16px;border-radius:14px;padding:14px;border:1px solid var(--line);background:var(--panel2);font-size:14px}
@@ -49,19 +49,20 @@ button,input{font:inherit}button{cursor:pointer}
 .status.paid{background:#10281f;color:#48d59b}.status.pending,.status.initiating{background:#2a2412;color:var(--amber)}.status.failed,.status.review{background:#2b1620;color:var(--red)}
 .note{color:#8494aa;font-size:12px;line-height:1.6;margin-top:16px}
 </style><script src="/ui.js"></script></head><body>
-<header class="top"><a class="brand" href="/trade">Coin<span>Wave</span></a><a class="back" href="/trade">Trade</a></header>
+<header class="top"><a class="brand" href="/trade">Coin<span>Wave</span></a><a class="back" href="/trade" aria-label="Back to trading">‹ Back</a></header>
 <main class="wrap">
 <section class="balance"><div><div class="eyebrow">WALLET BALANCE</div><div class="amount-big" id="balance">KSh —</div></div><span class="chip-kes">KES</span></section>
 <section class="card">
 <h1>Deposit with M-Pesa</h1>
 <p class="sub">Enter an amount and your M-Pesa number. You will get a prompt on your phone, and your wallet is credited automatically once payment is confirmed.</p>
 <div class="head"><label for="amount">AMOUNT</label><span>KSh 500 – KSh 150,000</span></div>
-<div class="stepper"><button type="button" id="minus" aria-label="Decrease amount">−</button><span class="cur">KSh</span><input id="amount" inputmode="numeric" autocomplete="off" value="1000" aria-label="Deposit amount in Kenyan shillings"><button type="button" id="plus" aria-label="Increase amount">+</button></div>
+<div class="stepper"><button type="button" id="minus" aria-label="Decrease amount">−</button><span class="cur">KSh</span><input id="amount" inputmode="numeric" autocomplete="off" value="500" aria-label="Deposit amount in Kenyan shillings"><button type="button" id="plus" aria-label="Increase amount">+</button></div>
 <div class="chips" id="chips"><button type="button" class="chip" data-amount="500">500</button><button type="button" class="chip" data-amount="1000">1,000</button><button type="button" class="chip" data-amount="2500">2,500</button><button type="button" class="chip" data-amount="5000">5,000</button><button type="button" class="chip" data-amount="10000">10,000</button><button type="button" class="chip" data-amount="50000">50,000</button><button type="button" class="chip" data-amount="100000">100,000</button><button type="button" class="chip" data-amount="150000">Max</button></div>
+<p class="sub" style="margin:10px 2px 0">Added to your wallet after payment: <b id="credit" style="color:var(--green)">KSh 500</b></p>
 <div class="head"><label for="phone">M-PESA NUMBER</label><span>Prompt goes to this phone</span></div>
 <div class="field"><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX"></div>
 <div class="err" id="err" role="alert"></div>
-<button class="btn" id="pay" type="button">Deposit KSh 1,000</button>
+<button class="btn" id="pay" type="button">Deposit KSh 500 via M-Pesa</button>
 <div class="panel" id="panel" role="status" aria-live="polite"></div>
 <ol class="steps"><li><i>1</i><span>Tap Deposit. An M-Pesa prompt appears on your phone.</span></li><li><i>2</i><span>Enter your M-Pesa PIN to approve the payment.</span></li><li><i>3</i><span>Your wallet is credited automatically. No need to send a receipt.</span></li></ol>
 <p class="note">Only enter your PIN on the M-Pesa prompt on your phone. CoinWave never asks for your PIN. Do not start another deposit while a prompt is still waiting.</p>
@@ -77,7 +78,7 @@ button,input{font:inherit}button{cursor:pointer}
   function kes(v, d) { return 'KSh ' + Number(v || 0).toLocaleString('en-KE', { minimumFractionDigits: d ? 2 : 0, maximumFractionDigits: d ? 2 : 0 }); }
   function num() { return Math.floor(Number(String(amount.value).replace(/[^0-9]/g, '')) || 0); }
   function sync() {
-    var n = num(); pay.textContent = 'Deposit ' + kes(n);
+    var n = num(); pay.textContent = 'Deposit ' + kes(n) + ' via M-Pesa'; $('credit').textContent = kes(n);
     document.querySelectorAll('.chip').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.amount) === n); });
   }
   function showPanel(kind, title, text, spin) {

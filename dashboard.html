@@ -627,7 +627,7 @@
         });
 
         if (!balances.length) {
-          showTableMessage('walletRows', 4, 'Your wallet currently has no credited assets. Buy orders are added to your available balance only after payment is verified and an administrator completes the order. Selling requires an existing available asset balance.');
+          showTableMessage('walletRows', 4, 'Your wallet currently has no credited assets. Buy orders are added to your available balance when a trade is completed. Selling requires an existing available asset balance.');
         }
 
         setText('totalBalance', formatKes(total));
@@ -635,9 +635,9 @@
         setText('lockedBalance', formatKes(locked));
         setText('walletUpdated', 'Updated ' + new Date(data.asOf || Date.now()).toLocaleTimeString());
 
-        var note = 'Balances are read from your CoinWave ledger. KSh estimates use available live market prices and the administrator-verified exchange rate.';
+        var note = 'Balances are read from your CoinWave ledger. KSh estimates use available live market prices and the current exchange rate.';
         if (unpriced) note += ' ' + unpriced + ' asset(s) do not currently have a market price, so the KSh totals are partial estimates.';
-        if (!balances.length) note = 'Your wallet has no credited assets yet. Buy orders are credited after payment verification and administrator completion; selling requires an existing available balance.';
+        if (!balances.length) note = 'Your wallet has no credited assets yet. Buy orders are credited when a trade is completed; selling requires an existing available balance.';
         setText('walletMessage', note);
       })
       .catch(function (error) {

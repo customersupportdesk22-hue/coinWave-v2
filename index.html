@@ -494,7 +494,7 @@ th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var START = 10000, MINA = 1, KEY = 'cw_demo_usd_v1';
-  var market = {}, factor = null, sym = 'BTC', iv = '1m', candles = [], samples = [], ivMs = { '1m': 6e4, '5m': 3e5, '15m': 9e5, '1h': 36e5 };
+  var kesRate = 0, market = {}, factor = null, sym = 'BTC', iv = '1m', candles = [], samples = [], ivMs = { '1m': 6e4, '5m': 3e5, '15m': 9e5, '1h': 36e5 };
   var st = load();
   function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s.cash === 'number' && s.pos) return s; } catch (e) {} return { cash: START, pos: {} }; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
@@ -511,6 +511,7 @@ th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .
     (list || []).forEach(function (c) {
       var s = String(c.symbol || '').toUpperCase(), k = Number(c.price), u = Number(c.price);
       if (!s || !(u > 0)) return;
+      if (Number(c.priceKes) > 0) kesRate = c.priceKes / u;
       market[s] = { kes: k, usd: u > 0 ? u : 0, chg: c.change24h === null || c.change24h === undefined ? null : Number(c.change24h), name: c.name || s };
       if (opts.length < 10) opts.push(s);
     });
@@ -523,7 +524,7 @@ th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .
     var now = Date.now(), key = Math.floor(now / ivMs[iv]) * ivMs[iv], last = candles[candles.length - 1];
     samples.push(p); if (samples.length > 150) samples.shift();
     if (last && last.t === key) { last.c = p; last.h = Math.max(last.h, p); last.l = Math.min(last.l, p); }
-    else { var o = last ? last.c : p; candles.push({ t: key, o: o, h: Math.max(o, p), l: Math.min(o, p), c: p }); if (candles.length > 120) candles.shift(); }
+    else { var o = last ? last.c : p; candles.push({ t: key, o: o, h: Math.max(o, p), l: Math.min(o, p), c: p }); if (candles.length > 600) candles.shift(); }
   }
   async function pollMarkets() {
     try { var r = await fetch('/api/markets', { cache: 'no-store' }); if (r.ok) { readMarkets(await r.json()); tick(); render(); } } catch (e) {}
@@ -531,7 +532,7 @@ th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .
   async function history() {
     candles = []; samples = []; draw();
     try {
-      var r = await fetch('https://api.binance.com/api/v3/klines?symbol=' + encodeURIComponent(sym) + 'USDT&interval=' + iv + '&limit=80');
+      var r = await fetch('https://api.binance.com/api/v3/klines?symbol=' + encodeURIComponent(sym) + 'USDT&interval=' + iv + '&limit=500');
       if (!r.ok) throw 0; var a = await r.json(); var f = factor || 0; if (!f) throw 0;
       candles = a.map(function (k) { return { t: k[0], o: k[1] * f, h: k[2] * f, l: k[3] * f, c: k[4] * f }; });
     } catch (e) { candles = []; }
@@ -545,7 +546,8 @@ th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .
     if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
     var padR = 64, padT = 12, padB = 8, usable = w - padR;
-    var data = candles.length >= 2 ? candles.slice(-Math.max(10, Math.floor(usable / 8))) : null;
+    var data = candles.length >= 2 ? pan.view(candles, Math.max(10, Math.floor(usable / 8))) : null;
+    if (data) pan.bw = usable / data.length;
     var pts = data ? null : (samples.length >= 2 ? samples : null);
     if (!data && !pts) { g.fillStyle = '#93a4bb'; g.font = '13px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('Chart builds as live prices arrive…', w / 2, h / 2); return; }
     var hi = -Infinity, lo = Infinity;
@@ -563,13 +565,15 @@ th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .
     }
     var ly = Y(lastV); g.setLineDash([4, 4]); g.strokeStyle = '#3678ff'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, ly); g.lineTo(usable, ly); g.stroke(); g.setLineDash([]);
     g.fillStyle = '#2864e8'; g.fillRect(usable, ly - 9, padR, 18); g.fillStyle = '#fff'; g.font = 'bold 11px system-ui,sans-serif'; g.fillText(fp(lastV), usable + 5, ly + 4);
+    if (data) cwOverlay(g, pan, data, usable, h, ivMs[iv]);
   }
+  var pan = cwPan($('dtCv'), draw);
 
   /* ---------- demo account ---------- */
   function render() {
     var p = price(), m = market[sym];
     $('dtBal').textContent = kes(st.cash);
-    $('dtRange').textContent = kes(MINA, 0) + ' – ' + kes(Math.max(MINA, Math.floor(st.cash)), 0);
+    $('dtRange').textContent = 'Available ' + kes(st.cash);
     $('dtPrice').textContent = p ? kes(p) : 'Loading…';
     var c = $('dtChg'); if (m && m.chg !== null && isFinite(m.chg)) { c.textContent = (m.chg >= 0 ? '+' : '') + m.chg.toFixed(2) + '% (24h)'; c.className = m.chg >= 0 ? 'up' : 'down'; } else { c.textContent = ''; }
     $('dtSumP').textContent = p ? kes(p) : '—';
@@ -589,10 +593,10 @@ th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .
     var h = st.pos[sym] || { qty: 0, cost: 0 };
     if (side === 'buy') {
       if (a > st.cash + 0.005) return toast('Not enough demo balance. Lower the amount or reset the demo.');
-      st.cash -= a; h.qty += a / p; h.cost += a; st.pos[sym] = h; cwPop('Demo buy complete', qty(a / p) + ' ' + sym, 'Your profit or loss shows when you sell.');
+      st.cash -= a; h.qty += a / p; h.cost += a; st.pos[sym] = h; cwPop('Order filled', qty(a / p) + ' ' + sym, 'Bought for ' + kes(a) + ' at ' + kes(p) + '. Watch your profit or loss under holdings.', 'good');
     } else {
       if (h.qty <= 0) return toast('You hold no ' + sym + ' in the demo. Tap Buy first.');
-      var q = Math.min(h.qty, a / p), frac = q / h.qty, pl = q * p - h.cost * frac; st.cash += q * p; h.cost -= h.cost * frac; h.qty -= q; if (h.qty < 1e-9) { h.qty = 0; h.cost = 0; } st.pos[sym] = h; cwPop(pl > 0.005 ? 'You won' : pl < -0.005 ? 'You lost' : 'Break even', (pl > 0.005 ? '+$' : pl < -0.005 ? '−$' : '$') + Math.abs(pl).toFixed(2), 'Demo: sold ' + qty(q) + ' ' + sym, pl > 0.005 ? 'good' : pl < -0.005 ? 'bad' : '');
+      var q = Math.min(h.qty, a / p), frac = q / h.qty, pl = q * p - h.cost * frac; st.cash += q * p; h.cost -= h.cost * frac; h.qty -= q; if (h.qty < 1e-9) { h.qty = 0; h.cost = 0; } st.pos[sym] = h; cwPop(pl > 0.005 ? 'Position closed in profit' : pl < -0.005 ? 'Position closed at a loss' : 'Position closed', (pl > 0.005 ? '+$' : pl < -0.005 ? '−$' : '$') + Math.abs(pl).toFixed(2), 'Sold ' + qty(q) + ' ' + sym + (kesRate ? '. Result in shillings: KSh ' + (pl * kesRate).toFixed(2) : ''), pl > 0.005 ? 'good' : pl < -0.005 ? 'bad' : '');
     }
     save(); render();
   }
@@ -614,6 +618,11 @@ th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .
 
   pollMarkets().then(function () { return history(); });
   setInterval(pollMarkets, 8000);
+  setInterval(async function () {
+    var s = sym; if (!market[s]) return;
+    try { var r = await fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol=' + encodeURIComponent(s) + 'USDT'); if (!r.ok) return; var p = Number((await r.json()).price); if (p > 0 && s === sym) { market[s].usd = p; tick(); render(); } } catch (e) {}
+  }, 1500);
+  setInterval(draw, 1000);
   render();
 })();
 </script>

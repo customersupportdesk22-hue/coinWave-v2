@@ -32,8 +32,41 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 
 document.addEventListener('DOMContentLoaded',function(){
- if(['/','/trade','/profile','/activity','/wallet','/markets','/withdraw','/deposit'].indexOf(location.pathname.replace(/\.html$/,''))<0)return;
+ if(location.pathname.replace(/\.html$/,'')!=='/trade')return;
  var a=document.createElement('a');a.href='/chat';a.textContent='💬';a.setAttribute('aria-label','Live chat');
  a.style.cssText='position:fixed;right:14px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:9;width:48px;height:48px;border-radius:50%;background:#2563eb;display:flex;align-items:center;justify-content:center;font-size:22px;text-decoration:none;box-shadow:0 6px 18px #0008';
  document.body.appendChild(a);
 });
+
+/* Cookie notice */
+document.addEventListener('DOMContentLoaded',function(){
+ try{if(localStorage.getItem('cw_cookie_ok'))return}catch(e){}
+ var b=document.createElement('div');b.setAttribute('role','region');b.setAttribute('aria-label','Cookie notice');
+ b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;z-index:9999;background:#0b1636;border:1px solid #223a78;border-radius:14px;padding:14px;color:#eaf0ff;font:13px/1.5 system-ui,sans-serif;box-shadow:0 8px 28px #0009';
+ b.innerHTML='CoinWave uses cookies and browser storage to keep you signed in and remember your preferences. <a href="/privacy" style="color:#6ea2ff">Privacy policy</a><button type="button" style="display:block;width:100%;margin-top:10px;border:0;border-radius:10px;padding:11px;background:#2864e8;color:#fff;font-weight:800">Accept</button>';
+ b.querySelector('button').onclick=function(){try{localStorage.setItem('cw_cookie_ok','1')}catch(e){}b.remove()};
+ document.body.appendChild(b);
+});
+
+/* Chart: drag sideways to look back, tap to inspect a candle, double tap to return to live */
+window.cwPan=function(cv,redraw){
+ var s={off:0,bw:9,max:0,x:null},last=null,start=0,moved=false,tap=0;
+ cv.style.touchAction='pan-y';cv.style.cursor='crosshair';
+ cv.addEventListener('pointerdown',function(e){last=e.clientX;start=e.clientX;moved=false;cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',function(e){if(last===null)return;if(Math.abs(e.clientX-start)>6)moved=true;if(!moved)return;
+  var n=Math.trunc((e.clientX-last)/s.bw);if(n){s.off=Math.max(0,Math.min(s.max,s.off+n));last+=n*s.bw;s.x=null;redraw()}});
+ cv.addEventListener('pointerup',function(e){last=null;if(moved)return;var now=Date.now();
+  if(now-tap<300){s.off=0;s.x=null}else s.x=e.clientX-cv.getBoundingClientRect().left;tap=now;redraw()});
+ cv.addEventListener('pointercancel',function(){last=null});
+ s.view=function(all,fit){s.max=Math.max(0,all.length-fit);s.off=Math.min(s.off,s.max);var end=all.length-s.off;return all.slice(Math.max(0,end-fit),end)};
+ return s;
+};
+/* Candle countdown and inspected-candle values */
+window.cwOverlay=function(g,s,data,usable,h,ms){
+ var left=Math.ceil((ms-Date.now()%ms)/1000),m=Math.floor(left/60),r=left%60;
+ g.textAlign='left';g.font='bold 11px system-ui,sans-serif';g.fillStyle='#ffc24b';
+ g.fillText(s.off?'Past prices. Double tap for live':'Candle closes in '+m+':'+(r<10?'0':'')+r,8,h-6);
+ if(s.x===null||!data.length)return;var w=usable/data.length,i=Math.max(0,Math.min(data.length-1,Math.floor(s.x/w))),c=data[i],x=i*w+w/2;
+ g.strokeStyle='#8da2c9';g.setLineDash([3,3]);g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();g.setLineDash([]);
+ var f=function(v){return v>=1?v.toFixed(2):v.toFixed(6)};g.fillStyle='#fff';g.fillText('O '+f(c.o)+'  H '+f(c.h)+'  L '+f(c.l)+'  C '+f(c.c),8,12);
+};

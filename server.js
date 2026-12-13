@@ -848,7 +848,8 @@ async function marketDataWithKesPrices(data) {
       : null,
     marketCapKes: validRate !== null && numberOrNull(coin.marketCap) !== null
       ? numberOrNull(coin.marketCap) * validRate
-      : null
+      : null,
+    image: coin.image || `https://bin.bnbstatic.com/static/assets/logos/${encodeURIComponent(String(coin.symbol || '').toUpperCase())}.png`
   }));
 }
 

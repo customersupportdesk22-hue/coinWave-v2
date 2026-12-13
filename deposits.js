@@ -147,6 +147,15 @@ router.get('/status/:reference', async (req, res) => {
     message: d.status === 'failed' ? (REASON_TEXT[d.failureKind] || REASON_TEXT.failed) : d.status === 'review' ? 'Your payment is being verified by our team. Your wallet is updated once it is confirmed.' : '' });
 });
 
+// Admin: read-only list of M-Pesa deposits.
+router.get('/admin', auth.requirePermission('orders.view'), async (req, res, next) => {
+  try {
+    const rows = await Deposit.find({}).select('reference userId amountKes phone status receipt failureReason createdAt').sort({ createdAt: -1 }).limit(100).lean();
+    res.set('Cache-Control', 'no-store');
+    res.json({ deposits: rows });
+  } catch (e) { next(e); }
+});
+
 router.get('/mine', async (req, res) => {
   const user = await currentUser(req, res);
   if (!user) return;
