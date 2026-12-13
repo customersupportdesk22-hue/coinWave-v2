@@ -229,6 +229,61 @@
     .market-row:focus-visible{outline:2px solid #8aa5c9;outline-offset:-2px}
     @media(max-width:680px){.mover-link{grid-template-columns:minmax(0,1fr) minmax(76px,max-content) minmax(62px,68px);gap:6px}.mover-identity img,.mover-icon{width:28px;height:28px;flex-basis:28px}.mover-price,.mover-change{font-size:10.5px}}
   </style>
+<style>
+.dt{background:#080e1c;color:#f4f7fb;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding:14px 0 26px}
+.dt *{box-sizing:border-box}.dt button{font:inherit;cursor:pointer}
+.dt-wrap{width:min(1040px,calc(100% - 24px));margin:0 auto}
+.dt-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.dt-mode{display:flex;background:#0e1627;border:1px solid #24344d;border-radius:999px;padding:3px}
+.dt-mode button{border:0;background:transparent;color:#93a4bb;padding:7px 18px;border-radius:999px;font-weight:700;font-size:13px}
+.dt-mode button.on{background:#2864e8;color:#fff}.dt-mode button.demo.on{background:#ffc24b;color:#171100}
+.dt-cta{display:flex;gap:8px}.dt-cta a{text-decoration:none;font-weight:800;font-size:13px;padding:9px 16px;border-radius:10px;border:1px solid #30445e;color:#fff;background:#16233a}
+.dt-cta a.p{background:linear-gradient(110deg,#3678ff,#2058d6);border-color:#3678ff}
+@media(min-width:900px){.dt-cta{display:none}}
+.dt-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.dt-grid>*{min-width:0}.dt{overflow-x:hidden}
+@media(min-width:900px){.dt-grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start}}
+.dt-card{background:#111b2d;border:1px solid #24344d;border-radius:16px;padding:14px}
+.dt-bal{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.dt-eye{font-size:11px;letter-spacing:.08em;color:#93a4bb;font-weight:700}
+.dt-amt{font-size:24px;font-weight:800;color:#3678ff;line-height:1.2}
+.dt-live{font-size:12px;font-weight:700;color:#93a4bb;display:flex;align-items:center;gap:6px}.dt-live i{width:8px;height:8px;border-radius:50%;background:#3678ff;display:inline-block}
+.dt-asset{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.dt-asset select{flex:1;min-width:0;height:44px;background:#0b1424;color:#fff;border:1px solid #33465f;border-radius:10px;padding:0 10px;font-weight:700;font-size:15px}
+.dt-price{text-align:right;line-height:1.2}.dt-price b{display:block;font-size:17px}.dt-price small{font-weight:700;font-size:12px}
+.up{color:#16c784}.down{color:#ff6b7a}
+.dt-chart{position:relative;height:250px;background:#080e1c;border:1px solid #1b293f;border-radius:12px;overflow:hidden}
+.dt-chart canvas{width:100%;height:100%;display:block}
+.dt-tf{display:flex;gap:6px;margin-top:10px}
+.dt-tf button{flex:1;background:#16233a;color:#c3cfdf;border:1px solid #24344d;border-radius:8px;padding:7px 0;font-weight:700;font-size:12px}
+.dt-tf button.on{background:#1b3d78;border-color:#3979ef;color:#fff}
+.dt-act{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dt-act button{height:54px;border:0;border-radius:12px;font-size:17px;font-weight:850;letter-spacing:.02em;color:#04140d}
+.dt-buy{background:#2a6df0;color:#fff!important}.dt-sell{background:#f0444f;color:#fff!important}
+.dt-head{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 8px;font-size:12px;color:#93a4bb}.dt-head b{font-weight:700;letter-spacing:.04em;color:#c3cfdf}
+.dt-step{display:flex;align-items:center;background:#0b1424;border:1px solid #33465f;border-radius:12px;height:54px;overflow:hidden}
+.dt-step button{width:52px;height:100%;background:#16233a;border:0;color:#fff;font-size:22px;font-weight:700}
+.dt-step span{padding-left:12px;color:#93a4bb;font-weight:700}
+.dt-step input{flex:1;min-width:0;height:100%;background:transparent;border:0;outline:0;color:#fff;font-size:22px;font-weight:800;padding:0 8px}
+.dt-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.dt-chips button{background:#17253a;border:1px solid #30445e;border-radius:10px;padding:9px 0;color:#dce7f5;font-weight:700;font-size:13px}
+.dt-sum{margin-top:12px;background:#0b1424;border-radius:12px;padding:10px 12px;font-size:13px;color:#c3cfdf;display:grid;gap:4px}
+.dt-sum div{display:flex;justify-content:space-between;gap:10px}.dt-sum b{color:#fff}
+.dt-pos h3{font-size:14px;margin:0 0 6px}
+.dt-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #1f2d43;font-size:13px}.dt-row small{display:block;color:#93a4bb;font-size:11px}
+.dt-row:last-child{border-bottom:0}
+.dt-reset{margin-top:8px;background:transparent;border:1px solid #30445e;color:#c3cfdf;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700}
+.dt-note{color:#8494aa;font-size:12px;line-height:1.6;margin:14px 2px 0}
+.dt-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#16233a;border:1px solid #30445e;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:300;max-width:calc(100% - 32px);text-align:center}
+.dt-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.dt-modal{position:fixed;inset:0;background:rgba(3,7,16,.72);display:none;align-items:flex-end;justify-content:center;z-index:400}
+.dt-modal.show{display:flex}
+.dt-sheet{width:min(460px,100%);background:#111b2d;border:1px solid #24344d;border-radius:18px 18px 0 0;padding:22px 18px 26px;color:#f4f7fb}
+@media(min-width:600px){.dt-modal{align-items:center}.dt-sheet{border-radius:18px}}
+.dt-sheet h3{margin:0 0 6px;font-size:19px}.dt-sheet p{color:#93a4bb;font-size:14px;margin:0 0 16px}
+.dt-sheet a,.dt-sheet button.c{display:block;text-align:center;text-decoration:none;font-weight:800;border-radius:12px;padding:14px;margin-top:10px;font-size:15px}
+.dt-sheet a.p{background:linear-gradient(110deg,#3678ff,#2058d6);color:#fff}.dt-sheet a.s{background:#16233a;border:1px solid #30445e;color:#fff}
+.dt-sheet button.c{width:100%;background:transparent;border:0;color:#93a4bb}
+</style>
 </head>
 <body>
   <header class="header">
@@ -239,7 +294,7 @@
       </a>
       <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
       <nav class="nav" id="mainNav" aria-label="Main navigation">
-        <a class="link" href="#live-trading">Trade</a>
+        <a class="link" href="#live-trading">Demo</a>
         <a class="link" href="#markets">Markets</a>
         <a class="link" href="#market-movers">Movers</a>
         <a class="link" href="#popular">Assets</a>
@@ -252,113 +307,35 @@
   </header>
 
   <main>
-    <section class="hero">
-      <!-- Keep the existing CoinWave artwork path so the current brand asset remains in use. -->
-      <img class="hero-art" src="/coinwave-banner.png" alt="CoinWave digital asset trading">
-      <div class="wrap hero-copy">
-        <span class="eyebrow">A clearer way to explore digital assets</span>
-        <h1>Make your next move in the world of crypto.</h1>
-        <p>Explore cryptocurrency markets, follow the assets you care about and access CoinWave services from one simple platform.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="/signup">Get started <span aria-hidden="true">→</span></a>
-          <a class="btn btn-outline-light" href="#markets">Explore markets</a>
-        </div>
-        <p class="hero-note">Market information is provided for general information and can change quickly.</p>
-      </div>
-    </section>
-
-    <div class="trust-strip" aria-label="Platform highlights">
-      <div class="wrap">
-        <a class="trust-item" href="#markets"><span class="trust-icon" aria-hidden="true">◈</span><span>Explore digital asset markets</span></a>
-        <a class="trust-item" href="#live-trading"><span class="trust-icon" aria-hidden="true">↗</span><span>Follow price movements</span></a>
-        <div class="trust-item"><span class="trust-icon" aria-hidden="true">⌑</span><span>Account and support tools</span><span class="trust-item-links"><a href="/discover/account">Account</a><span aria-hidden="true">·</span><a href="/discover/support">Support</a></span></div>
-      </div>
+<section class="dt" id="live-trading" aria-label="Demo trading">
+<div class="dt-wrap">
+<div class="dt-top">
+  <div class="dt-mode" role="group" aria-label="Account type"><button type="button" id="dtReal">Real</button><button type="button" id="dtDemo" class="demo on">Demo</button></div>
+  <div class="dt-cta"><a href="/login">Log in</a><a class="p" href="/signup">Register</a></div>
+</div>
+<div class="dt-grid">
+  <div class="dt-card">
+    <div class="dt-bal"><div><div class="dt-eye">BALANCE (DEMO)</div><div class="dt-amt" id="dtBal">KSh 100,000.00</div></div><div class="dt-live"><i></i>LIVE PRICES</div></div>
+    <div class="dt-asset"><select id="dtAsset" aria-label="Asset"><option value="BTC">BTC / KES</option><option value="ETH">ETH / KES</option><option value="SOL">SOL / KES</option></select><div class="dt-price"><b id="dtPrice">Loading…</b><small id="dtChg"></small></div></div>
+    <div class="dt-chart"><canvas id="dtCv" aria-label="Price chart"></canvas></div>
+    <div class="dt-tf" id="dtTf"><button type="button" data-i="1m" class="on">1m</button><button type="button" data-i="5m">5m</button><button type="button" data-i="15m">15m</button><button type="button" data-i="1h">1H</button></div>
+  </div>
+  <div>
+    <div class="dt-card">
+      <div class="dt-act"><button type="button" class="dt-buy" id="dtBuy">BUY</button><button type="button" class="dt-sell" id="dtSell">SELL</button></div>
+      <div class="dt-head"><b>AMOUNT</b><span id="dtRange">KSh 100 – KSh 100,000</span></div>
+      <div class="dt-step"><button type="button" id="dtMinus" aria-label="Decrease">−</button><span>KSh</span><input id="dtAmount" inputmode="numeric" value="1000" aria-label="Amount in Kenyan shillings"><button type="button" id="dtPlus" aria-label="Increase">+</button></div>
+      <div class="dt-chips" id="dtChips"><button type="button" data-a="100">100</button><button type="button" data-a="500">500</button><button type="button" data-a="1000">1,000</button><button type="button" data-a="5000">5,000</button><button type="button" data-a="10000">10,000</button><button type="button" data-a="25000">25,000</button><button type="button" data-a="50000">50,000</button><button type="button" data-a="max">Max</button></div>
+      <div class="dt-sum"><div><span>Market price</span><b id="dtSumP">—</b></div><div><span>You trade about</span><b id="dtSumQ">—</b></div></div>
     </div>
-
-
-    <section class="cw-live-section" id="live-trading" aria-label="Live crypto trading chart">
-      <div class="cw-ticker-wrap">
-        <div class="tradingview-widget-container">
-          <div class="tradingview-widget-container__widget"></div>
-          <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
-          {
-            "symbols": [
-              {"proName":"BINANCE:BTCUSDT","title":"Bitcoin"},
-              {"proName":"BINANCE:ETHUSDT","title":"Ethereum"},
-              {"proName":"BINANCE:BNBUSDT","title":"BNB"},
-              {"proName":"BINANCE:SOLUSDT","title":"Solana"},
-              {"proName":"BINANCE:XRPUSDT","title":"XRP"},
-              {"proName":"BINANCE:ADAUSDT","title":"Cardano"},
-              {"proName":"BINANCE:DOGEUSDT","title":"Dogecoin"},
-              {"proName":"BINANCE:TRXUSDT","title":"TRON"}
-            ],
-            "showSymbolLogo": true,
-            "isTransparent": true,
-            "displayMode": "adaptive",
-            "colorTheme": "dark",
-            "locale": "en"
-          }
-          </script>
-        </div>
-      </div>
-      <div class="wrap cw-live-inner">
-        <div class="cw-live-head">
-          <div>
-            <span class="cw-live-kicker">Live trading terminal</span>
-            <h2 class="cw-live-title">Follow the market as it moves.</h2>
-            <p class="cw-live-copy">Explore interactive candlestick charts, switch trading pairs, change time intervals and study price action with TradingView charting.</p>
-          </div>
-          <span class="cw-live-status">Streaming market display</span>
-        </div>
-        <div class="cw-chart-card">
-          <div class="cw-chart-top">
-            <span class="cw-chart-label">Advanced market chart</span>
-            <span class="cw-chart-caption">Choose a symbol and interval directly inside the chart</span>
-          </div>
-          <div class="cw-chart-frame">
-            <div class="tradingview-widget-container" style="height:100%;width:100%">
-              <div class="tradingview-widget-container__widget" style="height:calc(100% - 32px);width:100%"></div>
-              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
-              {
-                "allow_symbol_change": true,
-                "calendar": false,
-                "details": true,
-                "hide_side_toolbar": false,
-                "hide_top_toolbar": false,
-                "hide_legend": false,
-                "hide_volume": false,
-                "hotlist": true,
-                "interval": "15",
-                "locale": "en",
-                "save_image": false,
-                "style": "1",
-                "symbol": "BINANCE:BTCUSDT",
-                "theme": "dark",
-                "timezone": "Etc/UTC",
-                "backgroundColor": "#07152e",
-                "gridColor": "rgba(255,255,255,0.06)",
-                "watchlist": [
-                  "BINANCE:BTCUSDT",
-                  "BINANCE:ETHUSDT",
-                  "BINANCE:BNBUSDT",
-                  "BINANCE:SOLUSDT",
-                  "BINANCE:XRPUSDT",
-                  "BINANCE:ADAUSDT",
-                  "BINANCE:DOGEUSDT",
-                  "BINANCE:TRXUSDT"
-                ],
-                "withdateranges": true,
-                "compareSymbols": [],
-                "studies": ["Volume@tv-basicstudies"],
-                "autosize": true
-              }
-              </script>
-            </div>
-          </div>
-        </div>
-        <p class="cw-live-note">Chart and ticker are provided by TradingView using the selected exchange's market feed. Market-data availability and update speed may vary by symbol, exchange and region. This chart is for information only; it does not place orders or execute trades on CoinWave.</p>
-      </div>
-    </section>
+    <div class="dt-card dt-pos" style="margin-top:14px"><h3>Your demo holdings</h3><div id="dtPos"><div class="dt-row"><span>No demo holdings yet. Tap Buy to start.</span></div></div><button type="button" class="dt-reset" id="dtReset">Reset demo balance</button></div>
+  </div>
+</div>
+<p class="dt-note">Demo account: live market prices with a practice balance. No real money is used and nothing here is a real order. To trade with real money, register, deposit with M-Pesa and switch to Real. Crypto prices can move quickly and real trading carries a risk of loss.</p>
+</div>
+</section>
+<div class="dt-toast" id="dtToast" role="status"></div>
+<div class="dt-modal" id="dtModal" role="dialog" aria-modal="true" aria-labelledby="dtMT"><div class="dt-sheet"><h3 id="dtMT">Real account</h3><p>Create a free account to deposit with M-Pesa and trade with real money. You can keep practising on the demo account any time.</p><a class="p" href="/signup">Register</a><a class="s" href="/login">Log in</a><button type="button" class="c" id="dtClose">Continue with demo</button></div></div>
 
     <section class="content-section" id="markets">
       <div class="wrap">
@@ -515,6 +492,134 @@
     })();
   </script>
 
+  <script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var START = 100000, MINA = 100, KEY = 'cw_demo_v1';
+  var market = {}, factor = null, sym = 'BTC', iv = '1m', candles = [], samples = [], ivMs = { '1m': 6e4, '5m': 3e5, '15m': 9e5, '1h': 36e5 };
+  var st = load();
+  function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s.cash === 'number' && s.pos) return s; } catch (e) {} return { cash: START, pos: {} }; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function kes(n, d) { return 'KSh ' + Number(n || 0).toLocaleString('en-KE', { minimumFractionDigits: d === undefined ? 2 : d, maximumFractionDigits: d === undefined ? 2 : d }); }
+  function fp(n) { return n >= 1000 ? Number(n).toLocaleString('en-KE', { maximumFractionDigits: 0 }) : Number(n).toLocaleString('en-KE', { maximumFractionDigits: 2 }); }
+  function qty(n) { return n >= 1 ? n.toFixed(4) : n.toFixed(6); }
+  function toast(t) { var e = $('dtToast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('show'); }, 3000); }
+  function price() { var m = market[sym]; return m ? m.kes : 0; }
+  function amt() { return Math.floor(Number(String($('dtAmount').value).replace(/[^0-9]/g, '')) || 0); }
+
+  /* ---------- market data ---------- */
+  function readMarkets(list) {
+    var opts = []; market = {};
+    (list || []).forEach(function (c) {
+      var s = String(c.symbol || '').toUpperCase(), k = Number(c.priceKes), u = Number(c.price);
+      if (!s || !(k > 0)) return;
+      market[s] = { kes: k, usd: u > 0 ? u : 0, chg: c.change24h === null || c.change24h === undefined ? null : Number(c.change24h), name: c.name || s };
+      if (opts.length < 10) opts.push(s);
+    });
+    var sel = $('dtAsset');
+    if (opts.length && sel.dataset.filled !== '1') { sel.innerHTML = ''; opts.forEach(function (s) { var o = document.createElement('option'); o.value = s; o.textContent = s + ' / KES'; sel.appendChild(o); }); sel.dataset.filled = '1'; if (market[sym]) sel.value = sym; else { sym = opts[0]; sel.value = sym; } }
+    var m = market[sym]; if (m && m.usd) factor = m.kes / m.usd;
+  }
+  function tick() {
+    var p = price(); if (!p) return;
+    var now = Date.now(), key = Math.floor(now / ivMs[iv]) * ivMs[iv], last = candles[candles.length - 1];
+    samples.push(p); if (samples.length > 150) samples.shift();
+    if (last && last.t === key) { last.c = p; last.h = Math.max(last.h, p); last.l = Math.min(last.l, p); }
+    else { var o = last ? last.c : p; candles.push({ t: key, o: o, h: Math.max(o, p), l: Math.min(o, p), c: p }); if (candles.length > 120) candles.shift(); }
+  }
+  async function pollMarkets() {
+    try { var r = await fetch('/api/markets', { cache: 'no-store' }); if (r.ok) { readMarkets(await r.json()); tick(); render(); } } catch (e) {}
+  }
+  async function history() {
+    candles = []; samples = []; draw();
+    try {
+      var r = await fetch('https://api.binance.com/api/v3/klines?symbol=' + encodeURIComponent(sym) + 'USDT&interval=' + iv + '&limit=80');
+      if (!r.ok) throw 0; var a = await r.json(); var f = factor || 0; if (!f) throw 0;
+      candles = a.map(function (k) { return { t: k[0], o: k[1] * f, h: k[2] * f, l: k[3] * f, c: k[4] * f }; });
+    } catch (e) { candles = []; }
+    tick(); render();
+  }
+
+  /* ---------- chart ---------- */
+  function draw() {
+    var cv = $('dtCv'), w = cv.clientWidth, h = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+    if (!w || !h) return;
+    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    var padR = 64, padT = 12, padB = 8, usable = w - padR;
+    var data = candles.length >= 2 ? candles.slice(-Math.max(10, Math.floor(usable / 8))) : null;
+    var pts = data ? null : (samples.length >= 2 ? samples : null);
+    if (!data && !pts) { g.fillStyle = '#93a4bb'; g.font = '13px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('Chart builds as live prices arrive…', w / 2, h / 2); return; }
+    var hi = -Infinity, lo = Infinity;
+    if (data) data.forEach(function (c) { hi = Math.max(hi, c.h); lo = Math.min(lo, c.l); }); else pts.forEach(function (v) { hi = Math.max(hi, v); lo = Math.min(lo, v); });
+    var pad = (hi - lo || hi * 0.002) * 0.12; hi += pad; lo -= pad;
+    var Y = function (v) { return padT + (hi - v) / (hi - lo) * (h - padT - padB); };
+    g.strokeStyle = '#1c2a40'; g.lineWidth = 1; g.fillStyle = '#6f819a'; g.font = '11px system-ui,sans-serif'; g.textAlign = 'left';
+    for (var i = 0; i < 5; i++) { var v = hi - (hi - lo) * i / 4, y = Math.round(Y(v)) + .5; g.beginPath(); g.moveTo(0, y); g.lineTo(usable, y); g.stroke(); g.fillText(fp(v), usable + 6, Math.min(h - 3, y + 4)); }
+    var lastV;
+    if (data) {
+      var bw = usable / data.length; lastV = data[data.length - 1].c;
+      data.forEach(function (c, i) { var x = i * bw + bw / 2, up = c.c >= c.o, col = up ? '#16c784' : '#f0444f'; g.strokeStyle = col; g.fillStyle = col; g.beginPath(); g.moveTo(x, Y(c.h)); g.lineTo(x, Y(c.l)); g.stroke(); var t = Y(Math.max(c.o, c.c)), b = Math.max(1, Math.abs(Y(c.o) - Y(c.c))); g.fillRect(x - Math.max(1, bw * .32), t, Math.max(2, bw * .64), b); });
+    } else {
+      lastV = pts[pts.length - 1]; g.strokeStyle = '#3678ff'; g.lineWidth = 2; g.beginPath(); pts.forEach(function (v, i) { var x = i / (pts.length - 1) * usable; if (i) g.lineTo(x, Y(v)); else g.moveTo(x, Y(v)); }); g.stroke();
+    }
+    var ly = Y(lastV); g.setLineDash([4, 4]); g.strokeStyle = '#3678ff'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, ly); g.lineTo(usable, ly); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#2864e8'; g.fillRect(usable, ly - 9, padR, 18); g.fillStyle = '#fff'; g.font = 'bold 11px system-ui,sans-serif'; g.fillText(fp(lastV), usable + 5, ly + 4);
+  }
+
+  /* ---------- demo account ---------- */
+  function render() {
+    var p = price(), m = market[sym];
+    $('dtBal').textContent = kes(st.cash);
+    $('dtRange').textContent = kes(MINA, 0) + ' – ' + kes(Math.max(MINA, Math.floor(st.cash)), 0);
+    $('dtPrice').textContent = p ? kes(p) : 'Loading…';
+    var c = $('dtChg'); if (m && m.chg !== null && isFinite(m.chg)) { c.textContent = (m.chg >= 0 ? '+' : '') + m.chg.toFixed(2) + '% (24h)'; c.className = m.chg >= 0 ? 'up' : 'down'; } else { c.textContent = ''; }
+    $('dtSumP').textContent = p ? kes(p) : '—';
+    var a = amt(); $('dtSumQ').textContent = p && a ? qty(a / p) + ' ' + sym : '—';
+    var rows = [], total = 0;
+    Object.keys(st.pos).forEach(function (s) {
+      var h = st.pos[s]; if (!h || h.qty <= 0) return; var mk = market[s], val = mk ? h.qty * mk.kes : h.cost, pl = val - h.cost;
+      rows.push('<div class="dt-row"><div><b>' + s + '</b><small>' + qty(h.qty) + ' · cost ' + kes(h.cost, 0) + '</small></div><div style="text-align:right"><b>' + kes(val, 0) + '</b><small class="' + (pl >= 0 ? 'up' : 'down') + '">' + (pl >= 0 ? '+' : '−') + kes(Math.abs(pl), 0) + '</small></div></div>');
+    });
+    $('dtPos').innerHTML = rows.length ? rows.join('') : '<div class="dt-row"><span>No demo holdings yet. Tap Buy to start.</span></div>';
+    draw();
+  }
+  function trade(side) {
+    var p = price(), a = amt();
+    if (!p) return toast('Waiting for live prices. Try again in a moment.');
+    if (a < MINA) return toast('The minimum demo trade is ' + kes(MINA, 0) + '.');
+    var h = st.pos[sym] || { qty: 0, cost: 0 };
+    if (side === 'buy') {
+      if (a > st.cash + 0.005) return toast('Not enough demo balance. Lower the amount or reset the demo.');
+      st.cash -= a; h.qty += a / p; h.cost += a; st.pos[sym] = h; toast('Bought ' + qty(a / p) + ' ' + sym + ' (demo)');
+    } else {
+      if (h.qty <= 0) return toast('You hold no ' + sym + ' in the demo. Tap Buy first.');
+      var q = Math.min(h.qty, a / p), frac = q / h.qty; st.cash += q * p; h.cost -= h.cost * frac; h.qty -= q; if (h.qty < 1e-9) { h.qty = 0; h.cost = 0; } st.pos[sym] = h; toast('Sold ' + qty(q) + ' ' + sym + ' (demo)');
+    }
+    save(); render();
+  }
+  function modal(on) { $('dtModal').classList.toggle('show', on); }
+
+  $('dtBuy').onclick = function () { trade('buy'); }; $('dtSell').onclick = function () { trade('sell'); };
+  $('dtMinus').onclick = function () { $('dtAmount').value = Math.max(MINA, (amt() || MINA) - 500); render(); };
+  $('dtPlus').onclick = function () { $('dtAmount').value = Math.min(Math.max(MINA, Math.floor(st.cash)), (amt() || 0) + 500); render(); };
+  $('dtAmount').addEventListener('input', render);
+  $('dtChips').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; $('dtAmount').value = b.dataset.a === 'max' ? Math.max(MINA, Math.floor(st.cash)) : b.dataset.a; render(); });
+  $('dtTf').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; iv = b.dataset.i; [].forEach.call($('dtTf').children, function (x) { x.classList.toggle('on', x === b); }); history(); });
+  $('dtAsset').onchange = function () { sym = this.value; history(); };
+  $('dtReal').onclick = function () { modal(true); };
+  $('dtClose').onclick = function () { modal(false); };
+  $('dtModal').addEventListener('click', function (e) { if (e.target === this) modal(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') modal(false); });
+  $('dtReset').onclick = function () { if (confirm('Reset your demo balance to ' + kes(START, 0) + ' and clear demo holdings?')) { st = { cash: START, pos: {} }; save(); render(); } };
+  window.addEventListener('resize', draw);
+
+  pollMarkets().then(function () { return history(); });
+  setInterval(pollMarkets, 8000);
+  render();
+})();
+</script>
   <script src="/app.js" defer></script>
 </body>
 </html>
