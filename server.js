@@ -815,6 +815,12 @@ async function marketDataWithKesPrices(data) {
     ...coin,
     priceKes: validRate !== null && numberOrNull(coin.price) !== null
       ? numberOrNull(coin.price) * validRate
+      : null,
+    volume24hKes: validRate !== null && numberOrNull(coin.volume24h) !== null
+      ? numberOrNull(coin.volume24h) * validRate
+      : null,
+    marketCapKes: validRate !== null && numberOrNull(coin.marketCap) !== null
+      ? numberOrNull(coin.marketCap) * validRate
       : null
   }));
 }
