@@ -17,12 +17,12 @@
     return;
   }
 
-  function fmtPrice(p) {
+  function fmtPrice(c.priceKes) {
     if (p == null || !Number.isFinite(Number(p))) return '—';
     p = Number(p);
-    if (p >= 1) return '$' + p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    if (p >= 0.01) return '$' + p.toFixed(4);
-    return '$' + p.toFixed(8).replace(/0+$/, '');
+    if (p >= 1) return 'KSh ' + p.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (p >= 0.01) return 'KSh ' + p.toFixed(2);
+    return 'KSh ' + p.toFixed(2);
   }
 
   function change(c) {
@@ -70,7 +70,7 @@
     box.appendChild(txt);
     tr.appendChild(td('', box));
 
-    c._p = td('num', fmtPrice(c.price));
+    c._p = td('num', fmtPrice(c.priceKes));
     tr.appendChild(c._p);
 
     var ch = change(c.change24h);
@@ -167,8 +167,8 @@
   function money(value) {
     var n = Number(value);
     if (!Number.isFinite(n)) return '—';
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency', currency: 'USD',
+    return new Intl.NumberFormat('en-KE', {
+      style: 'currency', currency: 'KES',
       minimumFractionDigits: n >= 1 ? 2 : 4,
       maximumFractionDigits: n >= 1 ? 2 : 8
     }).format(n);
@@ -220,7 +220,7 @@
     top.appendChild(arrow);
     var price = document.createElement('span');
     price.className = 'asset-price';
-    price.textContent = money(c.price);
+    price.textContent = money(c.priceKes);
     var value = Number(c.change24h);
     var changeEl = document.createElement('span');
     changeEl.className = 'asset-change ' + (!Number.isFinite(value) || value === 0 ? 'flat' : value > 0 ? 'up' : 'down');
