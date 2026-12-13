@@ -807,11 +807,24 @@ ordersRoutes.setMarketPriceProvider(async asset => {
 // MARKET API
 // --------------------------------------------------
 
+async function marketDataWithKesPrices(data) {
+  const configDoc = await ordersRoutes.TradingConfig.findOne({ key: 'trading' }).lean();
+  const rate = Number(configDoc && configDoc.value && configDoc.value.kesPerUsd);
+  const validRate = Number.isFinite(rate) && rate > 0 ? rate : null;
+  return (Array.isArray(data) ? data : []).map(coin => ({
+    ...coin,
+    priceKes: validRate !== null && numberOrNull(coin.price) !== null
+      ? numberOrNull(coin.price) * validRate
+      : null
+  }));
+}
+
 app.get('/api/markets', marketRateLimit, async (req, res) => {
   res.set('Cache-Control', 'no-store');
 
   if (cache.data && Date.now() - cache.time < CACHE_MS) {
-    return res.json(cache.data);
+    try { return res.json(await marketDataWithKesPrices(cache.data)); }
+    catch (error) { return res.status(503).json({ error: 'KES market conversion is temporarily unavailable.' }); }
   }
 
   try {
@@ -827,7 +840,7 @@ app.get('/api/markets', marketRateLimit, async (req, res) => {
       res.set('X-Market-Data-Stale', 'true');
     }
 
-    return res.json(data);
+    return res.json(await marketDataWithKesPrices(data));
   } catch (error) {
     console.error('Market API error:', error.message);
 
