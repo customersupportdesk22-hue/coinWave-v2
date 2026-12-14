@@ -174,7 +174,7 @@ function saveTargets(){try{localStorage.setItem('cw_targets',JSON.stringify(targ
 function renderLive(){loadHeld();var el=$('open'),list=wal.filter(function(x){return x.asset!=='KES'&&Number(x.available)>1e-8});
  var sig=list.map(function(x){return x.asset}).join(',');
  if(kesRate)Object.keys(targets).forEach(function(k){if(!list.some(function(x){return x.asset===k})){delete targets[k];delete sent[k];saveTargets();if(window.cwSync)cwSync({asset:k,up:0,down:0}).catch(function(){})}});
- if(!list.length){liveSig='';el.className='empty';el.textContent='You have no holdings yet.';return}
+ if(!list.length){liveSig='';el.className='empty';el.textContent='You have no holdings yet. Profit target and loss limit boxes appear here as soon as you own a coin.';return}
  if(sig!==liveSig||!el.querySelector('[data-coin]')){liveSig=sig;el.className='';el.innerHTML='';list.forEach(function(x){var k=x.asset,t=targets[k]||{},d=document.createElement('div');d.dataset.coin=k;d.style.cssText='border:1px solid #223a78;border-radius:14px;padding:12px;margin-bottom:10px';
   d.innerHTML='<div style="display:flex;justify-content:space-between;gap:10px"><div><b class="n"></b><small class="q" style="display:block;color:var(--muted)"></small></div><div style="text-align:right"><b class="v"></b><small class="l" style="display:block"></small></div></div><div style="display:flex;gap:8px;margin:10px 0"><label style="flex:1;font-size:11px;color:var(--muted)">Profit target %<input class="tu" type="number" min="0" inputmode="decimal" placeholder="e.g. 5"></label><label style="flex:1;font-size:11px;color:var(--muted)">Loss limit %<input class="td" type="number" min="0" inputmode="decimal" placeholder="e.g. 3"></label></div><button type="button" class="sa" style="width:100%;border:0;border-radius:10px;padding:12px;background:var(--red);color:#fff;font-weight:800">Sell all</button>';
   d.querySelectorAll('input').forEach(function(i){i.style.cssText='display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border-radius:8px;border:1px solid #223a78;background:#060d24;color:#fff;font-size:15px';i.value=(i.className==='tu'?t.up:t.down)||'';i.onchange=function(){targets[k]={up:Math.abs(+d.querySelector('.tu').value)||0,down:Math.abs(+d.querySelector('.td').value)||0};saveTargets()}});
@@ -216,6 +216,6 @@ $('logout').onclick=async function(e){e.preventDefault();try{await fetch('/api/a
 
 /* ---------- boot ---------- */
 amt.value=1000;upd();renderBal();renderTrades();connectWS();setInterval(quick,2000);pollMarkets();seed();loadMe().then(loadWallet);
-setInterval(function(){if(!demo)renderOpen()},1000);setInterval(pollMarkets,10000);setInterval(function(){if(wsOk&&Date.now()-lastTick>20000)setStatus(false,'No data')},5000);setInterval(function(){if(price[sym]){pushTick(price[sym],Date.now());draw()}},1000);
+setInterval(function(){if(!demo)renderOpen()},1000);setInterval(function(){if(!demo&&authed&&!busy&&!document.hidden)loadWallet()},8000);document.addEventListener('visibilitychange',function(){if(!document.hidden&&authed)loadWallet()});setInterval(pollMarkets,10000);setInterval(function(){if(wsOk&&Date.now()-lastTick>20000)setStatus(false,'No data')},5000);setInterval(function(){if(price[sym]){pushTick(price[sym],Date.now());draw()}},1000);
 })();
 </script></body></html>

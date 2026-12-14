@@ -27,6 +27,12 @@ Copy `.env.example` to `.env` for local development and fill in your own values.
 | `HASHPAY_WEBHOOK_SECRET` | Required for M-Pesa deposits | Secret used to verify HashPay webhook signatures |
 | `HASHPAY_MIN_DEPOSIT_KES` | No | Minimum deposit; defaults to KSh 855 |
 | `HASHPAY_MAX_DEPOSIT_KES` | No | Maximum deposit; defaults to KSh 150,000 |
+| `DEPOSIT_BONUS_KES` | No | Deposit bonus in KES; defaults to 200. Set 0 to turn off |
+| `DEPOSIT_BONUS_MIN_KES` | No | Minimum deposit to earn the bonus; defaults to 855 |
+| `WITHDRAW_TRADE_MULTIPLIER` | No | Multiple of qualifying deposits (deposit + bonus) a customer must trade before withdrawing; defaults to 1. Set 0 to turn off |
+| `WITHDRAW_TRADE_SCOPE` | No | `bonus` (default) applies to deposits that earned a bonus; `all` applies to every deposit |
+| `TIERS_JSON` | No | Account levels and daily withdrawal limits as JSON; defaults to Starter, Silver, Gold, Platinum and Diamond |
+| `DEPOSIT_BONUS_ONCE` | No | `true` (default) gives the bonus once per customer; `false` gives it on every qualifying deposit |
 
 ## Run locally
 

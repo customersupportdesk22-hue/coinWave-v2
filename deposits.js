@@ -9,6 +9,11 @@ const ledger = require('./ledger');
 const router = express.Router();
 const MIN_DEPOSIT = Number(process.env.HASHPAY_MIN_DEPOSIT_KES) || 855;
 const MAX_DEPOSIT = Number(process.env.HASHPAY_MAX_DEPOSIT_KES) || 150000;
+// Welcome bonus: credited to the wallet after a confirmed deposit of at least BONUS_MIN_KES.
+// By default each customer receives it once, on their first qualifying deposit.
+const BONUS_KES = Math.max(0, Math.floor(Number(process.env.DEPOSIT_BONUS_KES === undefined || process.env.DEPOSIT_BONUS_KES === '' ? 200 : process.env.DEPOSIT_BONUS_KES)) || 0);
+const BONUS_MIN_KES = Math.max(1, Math.floor(Number(process.env.DEPOSIT_BONUS_MIN_KES) || 855));
+const BONUS_ONCE = String(process.env.DEPOSIT_BONUS_ONCE || 'true').toLowerCase() !== 'false';
 const ACCOUNT_ID = String(process.env.HASHPAY_ACCOUNT_ID || '').trim();
 const API_KEY = String(process.env.HASHPAY_API_KEY || '').trim();
 const WEBHOOK_SECRET = String(process.env.HASHPAY_WEBHOOK_SECRET || '').trim();
@@ -23,6 +28,7 @@ const depositSchema = new mongoose.Schema({
   merchantRequestId: { type: String, default: '' },
   providerTransactionId: { type: String, unique: true, sparse: true },
   receipt: { type: String, default: '' },
+  bonusKes: { type: String, default: '0' },
   status: { type: String, enum: ['initiating', 'pending', 'paid', 'failed', 'review'], default: 'initiating', index: true },
   paidAt: Date,
   failureReason: String,
@@ -30,6 +36,47 @@ const depositSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 const Deposit = mongoose.models.CWDeposit || mongoose.model('CWDeposit', depositSchema);
+
+function bonusReference(userId, depositReference) {
+  return BONUS_ONCE ? 'BONUS:FIRST:' + userId : 'BONUS:' + depositReference;
+}
+
+// True when the customer can still receive the bonus on a qualifying deposit.
+async function bonusAvailable(userId) {
+  if (!BONUS_KES) return false;
+  if (!BONUS_ONCE) return true;
+  const taken = await ledger.LedgerTransaction.findOne({ reference: 'BONUS:FIRST:' + String(userId) }).select('_id').lean();
+  return !taken;
+}
+
+async function bonusFor(userId, amount) {
+  return amount >= BONUS_MIN_KES && await bonusAvailable(userId) ? BONUS_KES : 0;
+}
+
+// Credits the bonus once. Returns the amount actually credited for this deposit (0 if none).
+async function creditBonus(deposit, amount) {
+  if (!BONUS_KES || amount < BONUS_MIN_KES) return 0;
+  const reference = bonusReference(deposit.userId, deposit.reference);
+  const wasTaken = await ledger.LedgerTransaction.findOne({ reference }).select('metadata').lean();
+  if (wasTaken) return wasTaken.metadata && wasTaken.metadata.depositReference === deposit.reference ? BONUS_KES : 0;
+  try {
+    await ledger.transfer({
+      reference,
+      description: 'CoinWave deposit bonus',
+      asset: 'KES',
+      amount: String(BONUS_KES),
+      from: { ownerType: 'platform', ownerId: 'promo-bonus', bucket: 'external_clearing' },
+      to: { ownerType: 'user', ownerId: deposit.userId, bucket: 'available' },
+      allowNegativeSource: true,
+      metadata: { type: 'deposit_bonus', depositReference: deposit.reference, depositKes: amount }
+    });
+  } catch (error) {
+    console.error('CoinWave bonus credit failed:', error.message);
+  }
+  // Two deposits can race: only the one that owns the ledger entry gets the bonus.
+  const posted = await ledger.LedgerTransaction.findOne({ reference }).select('metadata').lean();
+  return posted && posted.metadata && posted.metadata.depositReference === deposit.reference ? BONUS_KES : 0;
+}
 
 function normalizePhone(value) {
   const digits = String(value || '').replace(/\D/g, '');
@@ -74,6 +121,13 @@ async function currentUser(req, res) {
   return user;
 }
 
+router.get('/bonus', async (req, res) => {
+  const user = await auth.authUser(req).catch(() => null);
+  const eligible = BONUS_KES > 0 && (user ? await bonusAvailable(String(user._id)) : true);
+  res.set('Cache-Control', 'no-store');
+  return res.json({ enabled: BONUS_KES > 0, amountKes: BONUS_KES, minKes: BONUS_MIN_KES, firstDepositOnly: BONUS_ONCE, eligible, signedIn: !!user });
+});
+
 router.post('/initiate', async (req, res) => {
   const user = await currentUser(req, res);
   if (!user) return;
@@ -87,6 +141,7 @@ router.post('/initiate', async (req, res) => {
     return res.status(503).json({ error: 'HashPay is not fully configured yet. Please contact support.' });
   }
 
+  const bonusKes = await bonusFor(String(user._id), amount).catch(() => 0);
   const reference = 'CW' + crypto.randomBytes(9).toString('hex').toUpperCase();
   const deposit = await Deposit.create({
     reference, userId: String(user._id), amountKes: String(amount), phone,
@@ -123,6 +178,7 @@ router.post('/initiate', async (req, res) => {
       success: true,
       reference,
       amount: String(amount),
+      bonusKes: String(bonusKes),
       phone,
       status: 'pending',
       message: 'Check your phone and enter your M-Pesa PIN to approve the payment. Your wallet is credited after HashPay confirms payment.'
@@ -140,10 +196,10 @@ router.get('/status/:reference', async (req, res) => {
   if (!user) return;
   const reference = String(req.params.reference || '');
   if (!/^CW[A-F0-9]{18}$/.test(reference)) return res.status(404).json({ error: 'Deposit not found.' });
-  const d = await Deposit.findOne({ reference, userId: String(user._id) }).select('reference amountKes status receipt failureKind').lean();
+  const d = await Deposit.findOne({ reference, userId: String(user._id) }).select('reference amountKes bonusKes status receipt failureKind').lean();
   if (!d) return res.status(404).json({ error: 'Deposit not found.' });
   res.set('Cache-Control', 'no-store');
-  return res.json({ reference: d.reference, amountKes: d.amountKes, status: d.status, receipt: d.receipt || '',
+  return res.json({ reference: d.reference, amountKes: d.amountKes, bonusKes: d.bonusKes || '0', status: d.status, receipt: d.receipt || '',
     message: d.status === 'failed' ? (REASON_TEXT[d.failureKind] || REASON_TEXT.failed) : d.status === 'review' ? 'Your payment is being verified by our team. Your wallet is updated once it is confirmed.' : '' });
 });
 
@@ -160,7 +216,7 @@ router.get('/mine', async (req, res) => {
   const user = await currentUser(req, res);
   if (!user) return;
   const rows = await Deposit.find({ userId: String(user._id) })
-    .select('reference amountKes phone status receipt createdAt paidAt')
+    .select('reference amountKes bonusKes phone status receipt createdAt paidAt')
     .sort({ createdAt: -1 }).limit(30).lean();
   res.set('Cache-Control', 'no-store');
   return res.json({ deposits: rows, currency: 'KES' });
@@ -227,6 +283,8 @@ router.post('/webhook', async (req, res) => {
       const existing = await ledger.LedgerTransaction.findOne({ reference: 'HASHPAY:' + transactionId }).lean();
       if (!existing) throw error;
     }
+    const bonus = await creditBonus(deposit, amount);
+    if (bonus) deposit.bonusKes = String(bonus);
     deposit.status = 'paid';
     deposit.providerTransactionId = transactionId.slice(0, 120);
     deposit.receipt = String(payload.TransactionReceipt || transactionId).slice(0, 80);
@@ -240,4 +298,5 @@ router.post('/webhook', async (req, res) => {
 });
 
 router.Deposit = Deposit;
+router.creditBonus = creditBonus;
 module.exports = router;

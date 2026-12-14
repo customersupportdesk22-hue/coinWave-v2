@@ -1,7 +1,30 @@
 'use strict';
 const express = require('express'), mongoose = require('mongoose'), crypto = require('crypto');
-const bcrypt = require('bcryptjs'), auth = require('./auth'), ledger = require('./ledger');
+const bcrypt = require('bcryptjs'), auth = require('./auth'), ledger = require('./ledger'), tiers = require('./tiers');
 const router = express.Router(), MIN = 100, MAX = 150000;
+// Trade requirement: a customer must trade this multiple of their qualifying deposits before withdrawing.
+// WITHDRAW_TRADE_SCOPE=bonus (default): applies to deposits that earned a bonus. 'all': applies to every paid deposit.
+// WITHDRAW_TRADE_MULTIPLIER=0 turns the rule off.
+const TRADE_MULT = Math.max(0, Number(process.env.WITHDRAW_TRADE_MULTIPLIER === undefined || process.env.WITHDRAW_TRADE_MULTIPLIER === '' ? 1 : process.env.WITHDRAW_TRADE_MULTIPLIER) || 0);
+const TRADE_ALL = String(process.env.WITHDRAW_TRADE_SCOPE || 'bonus').toLowerCase() === 'all';
+const kesText = n => 'KSh ' + Math.ceil(n).toLocaleString('en-KE');
+// Completed real orders (buys and sells) since the first qualifying deposit count towards the requirement.
+async function tradeStatus(userId) {
+  const off = { enabled: false, requiredKes: 0, tradedKes: 0, remainingKes: 0, met: true };
+  if (!TRADE_MULT) return off;
+  const filter = { userId, status: 'paid' };
+  if (!TRADE_ALL) filter.bonusKes = { $nin: ['0', '', null] };
+  const deposits = await require('./deposits').Deposit.find(filter).select('amountKes bonusKes paidAt createdAt').lean();
+  if (!deposits.length) return off;
+  const base = deposits.reduce((t, d) => t + (Number(d.amountKes) || 0) + (Number(d.bonusKes) || 0), 0);
+  const since = new Date(Math.min.apply(null, deposits.map(d => new Date(d.paidAt || d.createdAt).getTime())));
+  const orders = await require('./orders').Order.find({ userId, status: 'completed', completedAt: { $gte: since } })
+    .select('totalFiat totalUsd exchangeRate currency').limit(5000).lean();
+  const traded = orders.reduce((t, o) => t + (o.currency === 'KES' ? Number(o.totalFiat) : Number(o.totalUsd) * Number(o.exchangeRate)) || t, 0);
+  const requiredKes = Math.ceil(base * TRADE_MULT), tradedKes = Math.floor(traded);
+  const remainingKes = Math.max(0, requiredKes - tradedKes);
+  return { enabled: true, requiredKes, tradedKes: Math.min(tradedKes, requiredKes), remainingKes, met: remainingKes === 0, scope: TRADE_ALL ? 'all' : 'bonus' };
+}
 const W = mongoose.models.CWWithdrawal || mongoose.model('CWWithdrawal', new mongoose.Schema({
   reference: { type: String, unique: true }, userId: { type: String, index: true },
   amountKes: Number, phone: String, receipt: String, method: String, bank: String, account: String, accountName: String,
@@ -23,6 +46,12 @@ async function customer(req, res, next) {
 router.get('/my', customer, async (req, res, next) => {
   try { res.json({ withdrawals: await W.find({ userId: String(req.user._id) }).sort({ createdAt: -1 }).limit(20).lean() }); } catch (e) { next(e); }
 });
+router.get('/requirement', customer, async (req, res, next) => {
+  try { res.set('Cache-Control', 'no-store'); res.json(await tradeStatus(String(req.user._id))); } catch (e) { next(e); }
+});
+router.get('/limits', customer, async (req, res, next) => {
+  try { res.set('Cache-Control', 'no-store'); res.json(await tiers.summary(String(req.user._id))); } catch (e) { next(e); }
+});
 router.post('/', customer, async (req, res, next) => {
   try {
     const amount = Number(req.body?.amount), id = String(req.user._id);
@@ -36,6 +65,14 @@ router.post('/', customer, async (req, res, next) => {
       if (!/^\d{6,20}$/.test(account) || accountName.length < 2) return fail(res, 400, 'Enter the account number and account name.');
       phone = '';
     } else if (!/^0[17]\d{8}$/.test(phone)) return fail(res, 400, `Enter a valid ${method} number.`);
+    const lim = await tiers.summary(id);
+    if (amount > lim.remainingTodayKes) {
+      return fail(res, 403, lim.remainingTodayKes <= 0
+        ? `You have reached your ${lim.tier} daily limit of ${kesText(lim.dailyLimitKes)}. It resets at midnight (East Africa Time).`
+        : `Your ${lim.tier} daily limit is ${kesText(lim.dailyLimitKes)}. You can withdraw up to ${kesText(lim.remainingTodayKes)} more today.`);
+    }
+    const need = await tradeStatus(id);
+    if (!need.met) return fail(res, 403, `Trade ${kesText(need.remainingKes)} more to unlock withdrawals. Trading volume so far: ${kesText(need.tradedKes)} of ${kesText(need.requiredKes)}.`);
     if (!await bcrypt.compare(String(req.body?.password || ''), req.user.passwordHash)) return fail(res, 403, 'Wrong password.');
     const reference = 'WD-' + Date.now() + '-' + crypto.randomBytes(4).toString('hex');
     await tx(async session => {
@@ -71,4 +108,5 @@ router.post('/admin/:reference/:action', auth.requirePermission('orders.manage')
     return done ? res.json({ ok: true }) : fail(res, 409, 'Already handled.');
   } catch (e) { next(e); }
 });
+router.tradeStatus = tradeStatus;
 module.exports = router;

@@ -299,6 +299,32 @@ body{background:#040a1f;color:#e8efff}
 .tick{position:relative;z-index:2;border-top:1px solid #ffffff18;background:#040a1fcc;backdrop-filter:blur(8px);overflow:hidden;height:46px}
 .tick-track{display:flex;gap:34px;width:max-content;height:100%;align-items:center;padding-left:20px;animation:tk 60s linear infinite}.tick:hover .tick-track{animation-play-state:paused}
 .tick-track span{white-space:nowrap;font-size:13px;color:#cfdcf7;font-weight:600}.tick-track b{color:#fff;margin-right:6px}.tick-track .u{color:#12d18e}.tick-track .d{color:#ff5468}
+
+.tb{background:#06102b;border-top:1px solid #162a5c;border-bottom:1px solid #162a5c}
+.tb .wrap{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:0}
+.tb-main,.tb-i{padding:26px 24px;border-left:1px solid #162a5c}.tb-main{border-left:0;padding-left:0}
+.tb-main b{display:block;color:#fff;font-size:clamp(30px,4vw,44px);letter-spacing:-1.4px;line-height:1}
+.tb-main span,.tb-i span{display:block;margin-top:8px;color:#8da2c9;font-size:13px;line-height:1.5}
+.tb-i b{display:block;color:#fff;font-size:20px;letter-spacing:-.4px}
+.trust{padding:76px 0 20px}.trust h2,.how h2,.faq h2{margin:0 0 10px;color:#fff;font-size:clamp(26px,3.4vw,38px);letter-spacing:-1.1px;line-height:1.15}
+.trust .lead,.how .lead,.faq .lead{max-width:600px;margin:0 0 34px;color:#8da2c9;line-height:1.7;font-size:16px}
+.tg{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.tc{display:flex;gap:16px;padding:24px;border:1px solid #1a3270;border-radius:16px;background:#0a1738}
+.ti{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#0d2a63;color:#4fb4ff}
+.ti svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tc h3{margin:0 0 6px;color:#fff;font-size:17px}.tc p{margin:0;color:#9fb2d8;font-size:14px;line-height:1.65}
+.how{padding:56px 0 20px}
+.hs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+.hs div{position:relative;padding:26px 24px 24px;border-top:2px solid #2864e8;background:linear-gradient(#0a1738,#081230);border-radius:0 0 14px 14px}
+.hs div:before{counter-increment:s;content:counter(s);display:block;color:#4fb4ff;font-size:28px;font-weight:800;margin-bottom:10px}
+.hs h3{margin:0 0 6px;color:#fff;font-size:17px}.hs p{margin:0;color:#9fb2d8;font-size:14px;line-height:1.65}
+.faq{padding:56px 0 30px}.faq .wrap{max-width:860px}
+.faq details{border-bottom:1px solid #1a3270;padding:4px 0}.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;padding:18px 0;color:#fff;font-weight:600;font-size:16px}
+.faq summary::-webkit-details-marker{display:none}.faq summary:after{content:"+";color:#4fb4ff;font-size:22px;line-height:1}.faq details[open] summary:after{content:"\2212"}
+.faq details p{margin:0 0 18px;color:#9fb2d8;font-size:15px;line-height:1.7;max-width:70ch}
+.faq summary:focus-visible{outline:2px solid #4fb4ff;outline-offset:2px;border-radius:6px}
+.pay{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.pay span{padding:7px 12px;border:1px solid #223a78;border-radius:8px;color:#cfdcf7;font-size:12px;font-weight:600}
+@media(max-width:900px){.tb .wrap{grid-template-columns:1fr 1fr}.tb-main{grid-column:1/-1;border-bottom:1px solid #162a5c;padding:24px 0}.tb-i:nth-child(2){border-left:0;padding-left:0}.tg,.hs{grid-template-columns:1fr}}
 @keyframes tk{to{transform:translateX(-50%)}}
 .rv{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1) var(--d,0s),transform .9s cubic-bezier(.2,.7,.2,1) var(--d,0s)}.rv.in{opacity:1;transform:none}
 section.content-section,.soft-section{background:transparent}
@@ -343,6 +369,12 @@ th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .
 <div class="cine-cta rv" style="--d:.3s"><a class="btn btn-primary" href="/signup">Create free account</a><a class="btn btn-outline-light" href="#live-trading">Try the demo</a></div>
 <div class="cine-stats rv" style="--d:.4s"><div><b>24/7</b><span>Live market prices</span></div><div><b>$10,000</b><span>Free demo balance</span></div><div><b>M-Pesa</b><span>Fast KES deposits</span></div></div></div>
 <div class="tick" aria-label="Live prices"><div class="tick-track" id="tickTrack"></div></div></section>
+<section class="tb" aria-label="Trust"><div class="wrap">
+<div class="tb-main"><b>1 million+ users</b><span>Trusted globally by people who buy, sell and track crypto with CoinWave.</span></div>
+<div class="tb-i"><b>24/7</b><span>Live market prices, any time of day</span></div>
+<div class="tb-i"><b>M-Pesa</b><span>Deposit and withdraw in Kenyan shillings</span></div>
+<div class="tb-i"><b>$10,000</b><span>Free demo balance to practise first</span></div>
+</div></section>
 <section class="dt" id="live-trading" aria-label="Demo trading">
 <div class="dt-wrap">
 <div class="dt-top">
@@ -439,6 +471,33 @@ th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .
       </div>
     </section>
 
+<section class="trust" id="why-coinwave"><div class="wrap">
+<h2>Built for people who want to trade with confidence</h2>
+<p class="lead">Clear prices, clear fees and clear records, so you always know what you own and what you paid.</p>
+<div class="tg">
+<div class="tc"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><h3>You confirm every trade</h3><p>Before any buy or sell, you see the price and fee and approve it. Nothing is sold automatically, even when a profit target is reached.</p></div></div>
+<div class="tc"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span><div><h3>Local payments with M-Pesa</h3><p>Fund your wallet and withdraw in Kenyan shillings. Your balance and every deposit appear in your history.</p></div></div>
+<div class="tc"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 16h5"/></svg></span><div><h3>Every movement is recorded</h3><p>Deposits, trades and withdrawals are logged in a ledger you can review at any time under History.</p></div></div>
+<div class="tc"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><div><h3>Price alerts and targets</h3><p>Set a profit target or loss limit on any coin you hold and get notified when the price reaches it.</p></div></div>
+</div></div></section>
+<section class="how" id="how-it-works"><div class="wrap">
+<h2>Start in three steps</h2>
+<p class="lead">Practise for free first. Move to real trading when you are ready.</p>
+<div class="hs">
+<div><h3>Create your account</h3><p>Sign up with your details in a couple of minutes. No payment is needed to start.</p></div>
+<div><h3>Try the demo</h3><p>Use the $10,000 demo balance to learn how buying, selling and targets work.</p></div>
+<div><h3>Fund with M-Pesa</h3><p>Deposit in KES, then buy and sell crypto from your wallet.</p></div>
+</div></div></section>
+<section class="faq" id="faq"><div class="wrap">
+<h2>Questions people ask</h2>
+<p class="lead">Short answers before you sign up.</p>
+<details><summary>Is the demo account really free?</summary><p>Yes. The demo gives you a $10,000 practice balance. It uses live prices but no real money, and you can reset it whenever you like.</p></details>
+<details><summary>How do I add money?</summary><p>Open Deposit and pay with M-Pesa. Your wallet balance updates once the payment is confirmed, and the deposit shows in your History.</p></details>
+<details><summary>Will CoinWave sell my coins automatically?</summary><p>No. Profit targets and loss limits only alert you. You always check the price and confirm before anything is sold.</p></details>
+<details><summary>Can I lose money?</summary><p>Yes. Crypto prices rise and fall, and you can lose some or all of what you put in. Only trade money you can afford to lose, and read the risk disclosure at the bottom of this page.</p></details>
+<details><summary>How do I get help?</summary><p>Use Live chat from the menu once you are signed in, or visit Contact &amp; support from the footer.</p></details>
+</div></section>
+
     <section class="content-section">
       <div class="wrap">
         <div class="cta-panel">
@@ -455,8 +514,9 @@ th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .
         <div class="footer-brand">
           <a class="logo" href="/" aria-label="CoinWave home"><span class="logo-mark" aria-hidden="true">₿</span><span>Coin<b>Wave</b></span></a>
           <p>Explore digital asset markets and access CoinWave platform services. Make informed decisions and understand the risks before trading.</p>
+          <div class="pay"><span>M-Pesa deposits</span><span>Live market data</span><span>Demo account</span></div>
         </div>
-        <div><h3>Explore</h3><a href="/markets">Crypto markets</a><a href="/discover/buy-sell">Buy &amp; sell</a><a href="#live-trading">Demo trading</a></div>
+        <div><h3>Explore</h3><a href="/markets">Crypto markets</a><a href="/discover/buy-sell">Buy &amp; sell</a><a href="#live-trading">Demo trading</a><a href="#how-it-works">How it works</a><a href="#faq">FAQ</a></div>
         <div><h3>Platform</h3><a href="/discover/security">Security</a><a href="/discover/transactions">Transactions</a><a href="/discover/account">Account</a></div>
         <div><h3>Help &amp; legal</h3><a href="/discover/support">Contact &amp; support</a><a href="/terms">Terms of service</a><a href="/privacy">Privacy policy</a></div>
       </div>
