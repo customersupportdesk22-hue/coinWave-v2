@@ -1,0 +1,1 @@
+{"name": "CoinWave", "short_name": "CoinWave", "start_url": "/trade", "scope": "/", "display": "standalone", "background_color": "#060d24", "theme_color": "#0b1636", "icons": [{"src": "/assets/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"}, {"src": "/assets/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
