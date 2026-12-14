@@ -547,7 +547,7 @@ th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .
     var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
     var padR = 64, padT = 12, padB = 8, usable = w - padR;
     var data = candles.length >= 2 ? pan.view(candles, Math.max(10, Math.floor(usable / 8))) : null;
-    if (data) pan.bw = usable / data.length;
+    if (data) pan.bw = usable / (data.length + Math.max(0, -pan.off));
     var pts = data ? null : (samples.length >= 2 ? samples : null);
     if (!data && !pts) { g.fillStyle = '#93a4bb'; g.font = '13px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('Chart builds as live prices arrive…', w / 2, h / 2); return; }
     var hi = -Infinity, lo = Infinity;
@@ -558,7 +558,7 @@ th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .
     for (var i = 0; i < 5; i++) { var v = hi - (hi - lo) * i / 4, y = Math.round(Y(v)) + .5; g.beginPath(); g.moveTo(0, y); g.lineTo(usable, y); g.stroke(); g.fillText(fp(v), usable + 6, Math.min(h - 3, y + 4)); }
     var lastV;
     if (data) {
-      var bw = usable / data.length; lastV = data[data.length - 1].c;
+      var bw = usable / (data.length + Math.max(0, -pan.off)); lastV = data[data.length - 1].c;
       data.forEach(function (c, i) { var x = i * bw + bw / 2, up = c.c >= c.o, col = up ? '#16c784' : '#f0444f'; g.strokeStyle = col; g.fillStyle = col; g.beginPath(); g.moveTo(x, Y(c.h)); g.lineTo(x, Y(c.l)); g.stroke(); var t = Y(Math.max(c.o, c.c)), b = Math.max(1, Math.abs(Y(c.o) - Y(c.c))); g.fillRect(x - Math.max(1, bw * .32), t, Math.max(2, bw * .64), b); });
     } else {
       lastV = pts[pts.length - 1]; g.strokeStyle = '#3678ff'; g.lineWidth = 2; g.beginPath(); pts.forEach(function (v, i) { var x = i / (pts.length - 1) * usable; if (i) g.lineTo(x, Y(v)); else g.moveTo(x, Y(v)); }); g.stroke();

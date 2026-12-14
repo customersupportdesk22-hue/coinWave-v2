@@ -50,23 +50,22 @@ document.addEventListener('DOMContentLoaded',function(){
 
 /* Chart: drag sideways to look back, tap to inspect a candle, double tap to return to live */
 window.cwPan=function(cv,redraw){
- var s={off:0,bw:9,max:0,x:null},last=null,start=0,moved=false,tap=0;
+ var s={off:0,bw:9,max:0,room:0,x:null},last=null,start=0,moved=false,tap=0;
  cv.style.touchAction='pan-y';cv.style.cursor='crosshair';
  cv.addEventListener('pointerdown',function(e){last=e.clientX;start=e.clientX;moved=false;cv.setPointerCapture(e.pointerId)});
  cv.addEventListener('pointermove',function(e){if(last===null)return;if(Math.abs(e.clientX-start)>6)moved=true;if(!moved)return;
-  var n=Math.trunc((e.clientX-last)/s.bw);if(n){s.off=Math.max(0,Math.min(s.max,s.off+n));last+=n*s.bw;s.x=null;redraw()}});
+  var n=Math.trunc((e.clientX-last)/s.bw);if(n){s.off=Math.max(-s.room,Math.min(s.max,s.off+n));last+=n*s.bw;s.x=null;redraw()}});
  cv.addEventListener('pointerup',function(e){last=null;if(moved)return;var now=Date.now();
   if(now-tap<300){s.off=0;s.x=null}else s.x=e.clientX-cv.getBoundingClientRect().left;tap=now;redraw()});
  cv.addEventListener('pointercancel',function(){last=null});
- s.view=function(all,fit){s.max=Math.max(0,all.length-fit);s.off=Math.min(s.off,s.max);var end=all.length-s.off;return all.slice(Math.max(0,end-fit),end)};
+ s.view=function(all,fit){s.max=Math.max(0,all.length-fit);s.room=Math.floor(fit/2);s.off=Math.max(-s.room,Math.min(s.off,s.max));var end=all.length-Math.max(0,s.off);return all.slice(Math.max(0,end-fit+Math.max(0,-s.off)),end)};
  return s;
 };
 /* Candle countdown and inspected-candle values */
 window.cwOverlay=function(g,s,data,usable,h,ms){
- var left=Math.ceil((ms-Date.now()%ms)/1000),m=Math.floor(left/60),r=left%60;
- g.textAlign='left';g.font='bold 11px system-ui,sans-serif';g.fillStyle='#ffc24b';
- g.fillText(s.off?'Past prices. Double tap for live':'Candle closes in '+m+':'+(r<10?'0':'')+r,8,h-6);
- if(s.x===null||!data.length)return;var w=usable/data.length,i=Math.max(0,Math.min(data.length-1,Math.floor(s.x/w))),c=data[i],x=i*w+w/2;
+  g.textAlign='left';g.font='bold 11px system-ui,sans-serif';g.fillStyle='#ffc24b';
+ if(s.off>0)g.fillText('Past prices. Double tap for live',8,h-6);
+ if(s.x===null||!data.length)return;var w=usable/(data.length+Math.max(0,-s.off)),i=Math.max(0,Math.min(data.length-1,Math.floor(s.x/w))),c=data[i],x=i*w+w/2;
  g.strokeStyle='#8da2c9';g.setLineDash([3,3]);g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();g.setLineDash([]);
  var f=function(v){return v>=1?v.toFixed(2):v.toFixed(6)};g.fillStyle='#fff';g.fillText('O '+f(c.o)+'  H '+f(c.h)+'  L '+f(c.l)+'  C '+f(c.c),8,12);
 };

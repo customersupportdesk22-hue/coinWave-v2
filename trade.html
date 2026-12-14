@@ -26,12 +26,12 @@ button{font:inherit;cursor:pointer}.top{height:58px;background:var(--bar);displa
 <a class="acct" id="acct" href="/wallet" style="text-decoration:none"><div><small id="modeLbl">BALANCE</small><b id="bal">KSh —</b></div></a>
 <div style="display:flex;gap:8px"><button class="dep" onclick="location.href='/deposit'">+ Deposit</button><button class="menu" id="openMenu" aria-label="Menu">☰</button></div></header>
 <section class="assetbar"><select id="asset" aria-label="Asset"></select><div class="q"><b id="price">—</b><small id="chg"></small></div></section>
-<div class="tf" id="tf"><button data-s="60" data-i="1m" class="on">1m</button><button data-s="300" data-i="5m">5m</button><button data-s="900" data-i="15m">15m</button><button data-s="3600" data-i="1h">1H</button><span class="st" id="st"><i></i><span id="stt">Connecting…</span></span></div>
-<div class="chart"><canvas id="cv"></canvas></div>
-<main class="panel"><div class="tf" id="ttype" style="padding:0 0 12px;background:none"><button data-t="spot" class="on">Spot Buy / Sell</button><button data-t="timed">Timed Up / Down</button></div><div class="row"><div class="fld" id="fTime"><label>EXPIRY TIME</label><div class="step"><button id="tm">−</button><input id="time" readonly value="1m"><button id="tp">+</button></div></div>
-<div class="fld"><label id="aLbl">INVESTMENT (USD)</label><div class="step"><button id="am">−</button><input id="amt" inputmode="decimal" value="10"><button id="ap">+</button></div></div></div>
+<div class="tf" id="tf"><button data-s="1" data-i="1s" class="on">1s</button><button data-s="60" data-i="1m">1m</button><button data-s="300" data-i="5m">5m</button><button data-s="900" data-i="15m">15m</button><button data-s="3600" data-i="1h">1H</button><span class="st" id="st"><i></i><span id="stt">Connecting…</span></span></div>
+<div class="chart" style="display:flex"><div style="flex:1;min-width:0"><canvas id="cv"></canvas></div><div title="Binance order book" style="width:34px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;font-size:10px;font-weight:800"><span class="up" id="bp">–</span><div style="flex:1;width:6px;border-radius:4px;overflow:hidden;background:var(--red)"><div id="bbar" style="height:50%;background:var(--green);transition:height .5s"></div></div><span class="dn" id="sp">–</span></div></div><div style="text-align:right;padding:3px 8px;font-size:10px;color:var(--muted)">Bar: buy and sell orders on Binance</div>
+<main class="panel"><div class="tf" id="ttype" style="padding:0 0 12px;background:none"><button data-t="spot" class="on">Spot Buy / Sell</button><button data-t="timed">Timed Up / Down</button></div><div style="display:flex;justify-content:space-between;color:var(--muted);font-size:12px;font-weight:800;margin-bottom:8px"><span>TRADE AMOUNT</span><span>KSh 100 – KSh 50,000</span></div><div class="row" style="grid-template-columns:1fr"><div class="fld" id="fTime"><label>EXPIRY TIME</label><div class="step"><button id="tm">−</button><input id="time" readonly value="1m"><button id="tp">+</button></div></div>
+<div class="fld"><label id="aLbl" style="display:none">INVESTMENT (USD)</label><div class="step"><button id="am">−</button><input id="amt" inputmode="decimal" value="10"><button id="ap">+</button></div></div></div>
 <div class="chips" id="chips"><button data-a="5">$5</button><button data-a="10">$10</button><button data-a="25">$25</button><button data-a="50">$50</button><button data-a="100">$100</button></div>
-<div class="pay" id="payRow"><span>Payout if correct <b class="g" id="pct">84%</b></span><span>Return <b class="g" id="ret">$18.40</b></span></div>
+<div class="chips" style="margin-top:0"><button id="mx" type="button">Max</button><button id="mn" type="button">Min</button></div><div class="pay" id="payRow"><span>Payout if correct <b class="g" id="pct">84%</b></span><span>Return <b class="g" id="ret">$18.40</b></span></div>
 <div class="acts"><button class="act u" id="up"><span id="upT">▲ Up · Buy</span></button><button class="act d" id="down">▼ Down · Sell</button></div>
 <div class="note" id="note"></div></main>
 <section class="sec"><h3 id="openH">POSITIONS</h3><div id="open" class="empty">No open trades.</div></section>
@@ -43,7 +43,7 @@ button{font:inherit;cursor:pointer}.top{height:58px;background:var(--bar);displa
 (function(){'use strict';
 var $=function(i){return document.getElementById(i)},PAYOUT=.84,START=10000,KEY='cw_demo_usd_v2',MIN=1,MAXREAL=100000;
 var COINS=[['BTC','BTCUSDT','Bitcoin'],['ETH','ETHUSDT','Ethereum'],['SOL','SOLUSDT','Solana'],['BNB','BNBUSDT','BNB'],['XRP','XRPUSDT','XRP'],['DOGE','DOGEUSDT','Dogecoin'],['ADA','ADAUSDT','Cardano'],['LTC','LTCUSDT','Litecoin']];
-var ttype='spot',TIMES=[30,60,120,300],ti=1,tfSec=60,tfInt='1m',sym='BTC',demo=false,realUsd=null,realKes=null,kesRate=null,authed=false;
+var ttype='spot',TIMES=[30,60,120,300],ti=1,tfSec=1,tfInt='1s',sym='BTC',demo=false,realUsd=null,realKes=null,kesRate=null,authed=false;
 var price={},open24={},candles=[],ws=null,wsOk=false,lastTick=0,st=load();
 function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.cash==='number'){s.pos=s.pos||{};return s}}catch(e){}return{cash:START,open:[],hist:[],pos:{}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
@@ -61,7 +61,7 @@ function renderBal(){var b=demo?usd(st.cash):(realKes==null?'KSh —':kes(realKe
  $('up').disabled=$('down').disabled=false;modeUI()}
 var lastMode=null;
 function modeUI(){var timed=demo&&ttype==='timed',key=demo+ttype+sym;if(lastMode===key)return;lastMode=key;var ch=$('chips');ch.innerHTML='';
- (demo?(timed?[5,10,25,50,100]:[10,50,100,500,1000]):[500,1000,5000,10000,50000]).forEach(function(v){var b=document.createElement('button');b.dataset.a=v;b.textContent=(demo?'$':'KSh ')+v.toLocaleString('en-US');b.onclick=function(){amt.value=v;upd()};ch.appendChild(b)});
+ (demo?(timed?[5,10,25,50,100]:[10,50,100,500,1000]):[100,250,500,1000,5000]).forEach(function(v){var b=document.createElement('button');b.dataset.a=v;b.textContent=(demo?'$':'KSh ')+v.toLocaleString('en-US');b.onclick=function(){amt.value=v;upd()};ch.appendChild(b)});
  $('ttype').style.display=demo?'':'none';$('fTime').style.display=timed?'':'none';$('payRow').style.display=timed?'':'none';
  $('aLbl').textContent=timed?'INVESTMENT (USD)':demo?'AMOUNT (USD)':'AMOUNT (KES)';
  $('up').textContent=timed?'▲ Up · Buy':'Buy '+sym;$('down').textContent=timed?'▼ Down · Sell':'Sell '+sym;
@@ -88,12 +88,15 @@ function pushTick(p,ms){var b=Math.floor(ms/1000/tfSec)*tfSec,last=candles[candl
  else{last.c=p;if(p>last.h)last.h=p;if(p<last.l)last.l=p}}
 function drawPrice(){var p=price[sym];$('price').textContent=px(p);var o=open24[sym];if(o&&p){var ch=(p-o)/o*100;$('chg').textContent=(ch>=0?'+':'')+ch.toFixed(2)+'% 24h';$('chg').className=ch>=0?'up':'dn'}}
 
+async function depth(){var c=COINS.find(function(x){return x[0]===sym}),want=sym;try{var r=await fetch('https://data-api.binance.vision/api/v3/depth?limit=100&symbol='+c[1]),d=await r.json();if(want!==sym)return;var f=function(a){return a.reduce(function(t,x){return t+Number(x[1])},0)},b=f(d.bids),s=f(d.asks),p=Math.round(b/(b+s)*100);if(!(p>=0))return;$('bp').textContent=p+'%';$('sp').textContent=(100-p)+'%';$('bbar').style.height=p+'%'}catch(e){}}
+setInterval(depth,2000);
+
 /* ---------- chart ---------- */
 var cv=$('cv'),cx=cv.getContext('2d');
 function draw(){var W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr}cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
- var cs=pan.view(candles,Math.floor((W-60)/9));pan.bw=(W-62)/Math.max(1,cs.length);if(cs.length<2){cx.fillStyle='#8da2c9';cx.font='13px sans-serif';cx.fillText('Waiting for live prices…',16,28);return}
+ var cs=pan.view(candles,Math.floor((W-60)/9));var slots=cs.length+Math.max(0,-pan.off);pan.bw=(W-62)/Math.max(1,slots);if(cs.length<2){cx.fillStyle='#8da2c9';cx.font='13px sans-serif';cx.fillText('Waiting for live prices…',16,28);return}
  var hi=-1e18,lo=1e18;cs.forEach(function(c){hi=Math.max(hi,c.h);lo=Math.min(lo,c.l)});var pad=(hi-lo)*.12||hi*.0005;hi+=pad;lo-=pad;
- var Y=function(v){return 8+(hi-v)/(hi-lo)*(H-24)},cw=Math.max(3,Math.min(10,(W-62)/cs.length-2)),step=(W-62)/cs.length;
+ var Y=function(v){return 8+(hi-v)/(hi-lo)*(H-24)},cw=Math.max(3,Math.min(10,(W-62)/slots-2)),step=(W-62)/slots;
  cx.strokeStyle='#14285c';cx.fillStyle='#6f86b5';cx.font='10px sans-serif';cx.lineWidth=1;for(var i=0;i<5;i++){var v=lo+(hi-lo)*i/4,y=Y(v);cx.beginPath();cx.moveTo(0,y);cx.lineTo(W-58,y);cx.stroke();cx.fillText(v>=1000?v.toFixed(1):v.toFixed(v>=1?3:5),W-56,y+3)}
  cs.forEach(function(c,i){var x=i*step+step/2,up=c.c>=c.o,col=up?'#12d18e':'#ff3b4e';cx.strokeStyle=cx.fillStyle=col;cx.beginPath();cx.moveTo(x,Y(c.h));cx.lineTo(x,Y(c.l));cx.stroke();var t=Y(Math.max(c.o,c.c)),b=Y(Math.min(c.o,c.c));cx.fillRect(x-cw/2,t,cw,Math.max(1,b-t))});
  var p=price[sym];if(p){var y=Y(p);cx.setLineDash([4,3]);cx.strokeStyle='#4a8dff';cx.beginPath();cx.moveTo(0,y);cx.lineTo(W-58,y);cx.stroke();cx.setLineDash([]);cx.fillStyle='#2864e8';cx.fillRect(W-58,y-8,58,16);cx.fillStyle='#fff';cx.fillText(p>=1000?p.toFixed(2):p.toFixed(p>=1?4:6),W-55,y+3)}
@@ -105,7 +108,8 @@ window.addEventListener('resize',draw);
 var amt=$('amt');function A(){return Math.max(0,Math.round((parseFloat(amt.value)||0)*100)/100)}
 function upd(){$('time').value=fmtT(TIMES[ti]);$('ret').textContent=usd(A()*(1+PAYOUT));$('pct').textContent=Math.round(PAYOUT*100)+'%'}
 $('tm').onclick=function(){ti=Math.max(0,ti-1);upd()};$('tp').onclick=function(){ti=Math.min(TIMES.length-1,ti+1);upd()};
-$('am').onclick=function(){var k=demo?(ttype==='spot'?50:5):500;amt.value=Math.max(demo?MIN:k,A()-k);upd()};$('ap').onclick=function(){amt.value=A()+(demo?(ttype==='spot'?50:5):500);upd()};amt.oninput=upd;
+$('am').onclick=function(){amt.value=Math.max(100,A()-100);upd()};$('ap').onclick=function(){amt.value=Math.min(50000,A()+100);upd()};amt.oninput=upd;
+$('mn').onclick=function(){amt.value=100;upd()};$('mx').onclick=function(){amt.value=Math.max(100,Math.min(50000,Math.floor(realKes||0)));upd()};
 
 document.querySelectorAll('#tf button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#tf button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');tfSec=+b.dataset.s;tfInt=b.dataset.i;pan.off=0;pan.x=null;seed()}});
 $('asset').onchange=function(){sym=$('asset').value;seed();drawPrice();renderBal()};
@@ -121,7 +125,7 @@ function orderProfit(side,q){var h=held[sym];if(side==='sell'){if(!h||!(h.qty>1e
 async function liveOrder(side){if(busy)return;if(!authed){location.href='/login?next=%2Ftrade';return}
  var p=price[sym],a=A();if(!p)return toast('Waiting for a live price. Try again in a moment.');
  if(!kesRate){await loadWallet();if(!kesRate)return toast('Trading is not available yet: the KES rate has not been set by CoinWave.')}
- if(a<=0)return toast('Enter an amount in KES.');if(side==='buy'&&realKes!=null&&a>realKes+.001)return toast('Not enough balance. Deposit with M-Pesa first.');
+ if(a<100||a>50000)return toast('Enter an amount from KSh 100 to KSh 50,000.');if(side==='buy'&&realKes!=null&&a>realKes+.001)return toast('Not enough balance. Deposit with M-Pesa first.');
  var qty=(a/(p*kesRate)).toFixed(8);if(side==='sell'){var own=wal.find(function(x){return x.asset===sym});if(Number(own&&own.available||0)<+qty)return toast('You do not have enough '+sym+' to sell. Buy first.')}
 if(!(+qty>0))return toast('Amount is too small.');
  busy=true;$('up').disabled=$('down').disabled=true;

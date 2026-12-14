@@ -819,6 +819,11 @@ async function refreshMarkets() {
 
 // Keep order quotes aligned with the same market feed used by the homepage.
 ordersRoutes.setMarketPriceProvider(async asset => {
+  try {
+    const r = await fetch(`https://data-api.binance.vision/api/v3/ticker/price?symbol=${encodeURIComponent(String(asset).toUpperCase())}USDT`, { signal: AbortSignal.timeout(3000) });
+    const p = r.ok ? Number((await r.json()).price) : 0;
+    if (p > 0) return { priceUsd: String(p), source: 'binance' };
+  } catch (e) { /* fall back to the market feed below */ }
   if (!cache.data || !cache.data.length || Date.now() - cache.time >= CACHE_MS) {
     if (!marketRequest) {
       marketRequest = refreshMarkets().finally(() => { marketRequest = null; });
