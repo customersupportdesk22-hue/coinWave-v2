@@ -124,11 +124,11 @@ async function loadHeld(){if(!authed||Date.now()-heldAt<30000)return;heldAt=Date
 function signed(n){return(n>=0?'Profit +':'Loss −')+usd(Math.abs(n)/kesRate)+' ('+kes(Math.abs(n))+')'}
 function holding(){var h=held[sym],p=price[sym];if(!h||!(h.qty>1e-8)||!p||!kesRate)return'';return'You hold '+qf(h.qty)+' '+sym+'. '+signed(h.qty*p*kesRate-h.cost)+' at the current price.'}
 function orderProfit(side,q){var h=held[sym];if(side==='sell'){if(!h||!(h.qty>1e-8)||+q.quantity>h.qty+1e-8)return'';return'\nEstimated '+signed(+q.totalFiat-h.cost*(+q.quantity/h.qty))}var t=holding();return t?'\n'+t:''}
-async function liveOrder(side){if(busy)return;if(!authed){location.href='/login?next=%2Ftrade';return}
+async function liveOrder(side,forceQty){if(busy)return;if(!authed){location.href='/login?next=%2Ftrade';return}
  var p=price[sym],a=A();if(!p)return toast('Waiting for a live price. Try again in a moment.');
  if(!kesRate){await loadWallet();if(!kesRate)return toast('Trading is not available yet: the KES rate has not been set by CoinWave.')}
- if(a<100||a>50000)return toast('Enter an amount from KSh 100 to KSh 50,000.');if(side==='buy'&&realKes!=null&&a>realKes+.001)return toast('Not enough balance. Deposit with M-Pesa first.');
- var qty=(a/(p*kesRate)).toFixed(8);if(side==='sell'){var own=wal.find(function(x){return x.asset===sym});if(Number(own&&own.available||0)<+qty)return toast('You do not have enough '+sym+' to sell. Buy first.')}
+ if(!forceQty&&(a<100||a>50000))return toast('Enter an amount from KSh 100 to KSh 50,000.');if(!forceQty&&side==='buy'&&realKes!=null&&a>realKes+.001)return toast('Not enough balance. Deposit with M-Pesa first.');
+ var qty=forceQty||(a/(p*kesRate)).toFixed(8);if(side==='sell'){var own=wal.find(function(x){return x.asset===sym});if(Number(own&&own.available||0)<+qty)return toast('You do not have enough '+sym+' to sell. Buy first.')}
 if(!(+qty>0))return toast('Amount is too small.');
  busy=true;$('up').disabled=$('down').disabled=true;
  try{var body=JSON.stringify({side:side,asset:sym,quantity:qty}),h={'Content-Type':'application/json'};
@@ -165,9 +165,41 @@ function settle(){var now=Date.now(),ch=false;st.open=st.open.filter(function(t)
  var res=p===t.entry?'tie':((p>t.entry)===(t.dir==='up')?'win':'loss'),pay=res==='win'?t.stake*(1+PAYOUT):res==='tie'?t.stake:0;st.cash=Math.round((st.cash+pay)*100)/100;
  st.hist.unshift({sym:t.sym,dir:t.dir,stake:t.stake,entry:t.entry,close:p,res:res,pl:pay-t.stake,at:now});st.hist=st.hist.slice(0,25);ch=true;showResult(res,pay-t.stake,t.sym);return false});
  if(ch){save();renderBal();renderTrades()}else renderOpen()}
-function renderOpen(){if(!demo){loadHeld();var t=holding();if(t){$('open').className='empty';$('open').textContent=t;return}}if(demo&&ttype==='spot')return renderSpot();var el=$('open');if(!demo||!st.open.length){el.className='empty';el.textContent=demo?'No open trades.':'You have no holdings yet.';return}el.className='';el.innerHTML='';
+function renderOpen(){if(!demo)return renderLive();if(demo&&ttype==='spot')return renderSpot();var el=$('open');if(!demo||!st.open.length){el.className='empty';el.textContent=demo?'No open trades.':'You have no holdings yet.';return}el.className='';el.innerHTML='';
  st.open.forEach(function(t){var left=Math.max(0,Math.ceil((t.exp-Date.now())/1000)),p=price[t.sym]||t.entry,win=(p>t.entry)===(t.dir==='up')&&p!==t.entry,tie=p===t.entry,pl=tie?0:win?t.stake*PAYOUT:-t.stake,pct=Math.min(100,100-left/t.dur*100),d=document.createElement('div');d.className='tr';d.style.display='block';
  d.innerHTML='<div style="display:flex;justify-content:space-between"><div><b>'+t.sym+'/USD · '+(t.dir==='up'?'▲ Up · Buy':'▼ Down · Sell')+'</b><small>Entry '+px(t.entry)+' → Now '+px(p)+'</small></div><div style="text-align:right"><div class="pl '+(tie?'':win?'up':'dn')+'">'+(pl>=0?'+':'-')+usd(Math.abs(pl))+'</div><small>'+fmtClock(left)+' left · stake '+usd(t.stake)+'</small></div></div><div class="bar"><i style="width:'+pct+'%"></i></div>';el.appendChild(d)})}
+/* ---------- holdings, profit targets and alerts ---------- */
+var liveSig='',alerting=false,sent={},targets={};try{targets=JSON.parse(localStorage.getItem('cw_targets'))||{}}catch(e){}
+function saveTargets(){try{localStorage.setItem('cw_targets',JSON.stringify(targets))}catch(e){}}
+function renderLive(){loadHeld();var el=$('open'),list=wal.filter(function(x){return x.asset!=='KES'&&Number(x.available)>1e-8});
+ var sig=list.map(function(x){return x.asset}).join(',');
+ if(kesRate)Object.keys(targets).forEach(function(k){if(!list.some(function(x){return x.asset===k})){delete targets[k];delete sent[k];saveTargets();if(window.cwSync)cwSync({asset:k,up:0,down:0}).catch(function(){})}});
+ if(!list.length){liveSig='';el.className='empty';el.textContent='You have no holdings yet.';return}
+ if(sig!==liveSig||!el.querySelector('[data-coin]')){liveSig=sig;el.className='';el.innerHTML='';list.forEach(function(x){var k=x.asset,t=targets[k]||{},d=document.createElement('div');d.dataset.coin=k;d.style.cssText='border:1px solid #223a78;border-radius:14px;padding:12px;margin-bottom:10px';
+  d.innerHTML='<div style="display:flex;justify-content:space-between;gap:10px"><div><b class="n"></b><small class="q" style="display:block;color:var(--muted)"></small></div><div style="text-align:right"><b class="v"></b><small class="l" style="display:block"></small></div></div><div style="display:flex;gap:8px;margin:10px 0"><label style="flex:1;font-size:11px;color:var(--muted)">Profit target %<input class="tu" type="number" min="0" inputmode="decimal" placeholder="e.g. 5"></label><label style="flex:1;font-size:11px;color:var(--muted)">Loss limit %<input class="td" type="number" min="0" inputmode="decimal" placeholder="e.g. 3"></label></div><button type="button" class="sa" style="width:100%;border:0;border-radius:10px;padding:12px;background:var(--red);color:#fff;font-weight:800">Sell all</button>';
+  d.querySelectorAll('input').forEach(function(i){i.style.cssText='display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border-radius:8px;border:1px solid #223a78;background:#060d24;color:#fff;font-size:15px';i.value=(i.className==='tu'?t.up:t.down)||'';i.onchange=function(){targets[k]={up:Math.abs(+d.querySelector('.tu').value)||0,down:Math.abs(+d.querySelector('.td').value)||0};saveTargets()}});
+  d.querySelector('.n').textContent=k;d.querySelector('.sa').onclick=function(){sellAll(k)};el.appendChild(d)});
+  var note=document.createElement('small');note.style.color='var(--muted)';note.textContent='Turn on notifications to get alerts when the app is closed. Profit is before any sell fee, and the price can change before you sell.';el.appendChild(note)}
+ list.forEach(function(x){var k=x.asset,d=el.querySelector('[data-coin="'+k+'"]'),qty=Number(x.available),p=price[k],h=held[k];if(!d)return;
+  var value=p&&kesRate?qty*p*kesRate:null,cost=h&&h.qty>1e-8?h.cost/h.qty*qty:null;
+  d.querySelector('.q').textContent=qf(qty)+(cost?' · bought at '+usd(cost/kesRate/qty):'');
+  d.querySelector('.v').textContent=value==null?'—':usd(value/kesRate)+' · '+kes(value);
+  var l=d.querySelector('.l');if(value==null||!cost){l.textContent='';return}
+  var pl=value-cost,pct=pl/cost*100;l.textContent=signed(pl)+' '+pct.toFixed(2)+'%';l.className='l '+(pl>=0?'up':'dn');
+  syncAlert(k,cost/kesRate/qty);checkTarget(k,pct,pl)})}
+function syncAlert(k,avg){var t=targets[k];if(!t||!window.cwSync||!(avg>0))return;var up=t.up||0,down=t.down||0,perm=window.Notification?Notification.permission:'';
+ var sig=[up,down,avg.toPrecision(8),perm].join('|');if(sent[k]===sig)return;sent[k]=sig;
+ cwSync({asset:k,up:up,down:down,upPrice:avg*(1+up/100),downPrice:avg*(1-down/100)}).then(function(ok){if(!ok&&perm==='granted')delete sent[k]}).catch(function(){delete sent[k]})}
+async function checkTarget(k,pct,pl){var t=targets[k];if(!t||alerting||busy)return;var hit=t.up&&pct>=t.up?'up':t.down&&pct<=-t.down?'down':'';if(!hit)return;
+ alerting=true;var limit=hit==='up'?t.up:t.down;t[hit]=0;saveTargets();var card=$('open').querySelector('[data-coin="'+k+'"] .'+(hit==='up'?'tu':'td'));if(card)card.value='';
+ if(navigator.vibrate)navigator.vibrate(200);
+ if(window.cwNotify)cwNotify(k+(hit==='up'?' reached your +':' reached your −')+limit+'% '+(hit==='up'?'target':'limit'),signed(pl)+'. Open CoinWave to decide whether to sell.');
+ var yes=await cwConfirm(k+(hit==='up'?' reached your +':' reached your −')+limit+'% '+(hit==='up'?'target':'limit'),signed(pl)+'\nYou decide whether to sell.','Sell now');alerting=false;if(yes)sellAll(k)}
+function sellAll(k){var own=wal.find(function(x){return x.asset===k});if(!own||!(Number(own.available)>0))return;
+ if(!price[k])return toast('Waiting for a live price. Try again in a moment.');
+ if(sym!==k){sym=k;$('asset').value=k;$('asset').onchange()}
+ liveOrder('sell',String(own.available))}
+setInterval(function(){if(!demo&&authed)renderLive()},1500);
 function fmtClock(sec){var m=Math.floor(sec/60),r=sec%60;return m+':'+(r<10?'0':'')+r}
 function showResult(res,pl,sy){var c=$('rc');c.className='rc '+(res==='win'?'win':res==='loss'?'loss':'');$('rT').textContent=sy+'/USD trade closed';$('rV').textContent=(pl>=0?'+':'-')+usd(Math.abs(pl));$('rV').className=res==='win'?'up':res==='loss'?'dn':'';$('rD').textContent=res==='win'?'You won':res==='loss'?'You lost':'Tie: stake returned';$('res').classList.add('show');clearTimeout(showResult.t);showResult.t=setTimeout(function(){$('res').classList.remove('show')},4000)}
 $('rOk').onclick=function(){$('res').classList.remove('show')};

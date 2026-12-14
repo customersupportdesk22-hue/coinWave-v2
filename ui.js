@@ -70,3 +70,44 @@ window.cwOverlay=function(g,s,data,usable,h,ms){
  g.strokeStyle='#8da2c9';g.setLineDash([3,3]);g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();g.setLineDash([]);
  var f=function(v){return v>=1?v.toFixed(2):v.toFixed(6)};g.fillStyle='#fff';g.fillText('O '+f(c.o)+'  H '+f(c.h)+'  L '+f(c.l)+'  C '+f(c.c),8,12);
 };
+
+/* Installable app and price alerts */
+(function(){
+ var promptEvent=null;
+ var l=document.createElement('link');l.rel='manifest';l.href='/assets/app.webmanifest';document.head.appendChild(l);
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();promptEvent=e});
+ window.cwNotify=function(title,body){if(!('Notification' in window)||Notification.permission!=='granted'||!('serviceWorker' in navigator))return;navigator.serviceWorker.ready.then(function(r){return r.showNotification(title,{body:body,icon:'/assets/app-192.png',tag:title})}).catch(function(){})};
+ document.addEventListener('DOMContentLoaded',function(){
+  var at=document.getElementById('note');
+  if(location.pathname.replace(/\.html$/,'')!=='/trade'||!at)return;
+  var installed=window.matchMedia('(display-mode: standalone)').matches;
+  var box=document.createElement('div');box.style.cssText='margin-top:12px;border:1px solid #223a78;border-radius:14px;padding:14px;font-size:13px;line-height:1.5;color:#eaf0ff';
+  box.innerHTML='<b>Get price alerts</b><p style="margin:4px 0 10px;color:#9fb0d6">1. Install the CoinWave app. 2. Turn on notifications.</p><button type="button" id="cwInstall">Install app</button><button type="button" id="cwAlerts">Turn on notifications</button><small id="cwHelp" style="display:block;color:#9fb0d6"></small>';
+  box.querySelectorAll('button').forEach(function(b){b.style.cssText='display:block;width:100%;border:0;border-radius:10px;padding:12px;margin-bottom:8px;background:#2864e8;color:#fff;font-weight:800'});
+  at.parentNode.insertBefore(box,at);
+  var ib=box.querySelector('#cwInstall'),nb=box.querySelector('#cwAlerts'),help=box.querySelector('#cwHelp');
+  function state(){ib.hidden=installed;ib.style.display=installed?'none':'block';
+   var p='Notification' in window?Notification.permission:'none';
+   if(p==='granted'){nb.textContent='Notifications are on';nb.disabled=true}
+   if(installed&&p==='granted')box.style.display='none'}
+  ib.onclick=function(){if(promptEvent){promptEvent.prompt();promptEvent.userChoice.then(function(c){if(c.outcome==='accepted'){installed=true;state()}promptEvent=null})}
+   else help.textContent='Open this site in Chrome, tap the ⋮ menu, then "Add to Home screen". On iPhone, open it in Safari, tap Share, then "Add to Home Screen".'};
+  nb.onclick=function(){if(!('Notification' in window)){help.textContent='Notifications are not supported in this browser. Install the app first, or open the site in Chrome.';return}
+   Notification.requestPermission().then(function(p){if(p==='granted'){window.cwNotify('CoinWave alerts are on','We will notify you when your target is reached even when CoinWave is closed.');help.textContent=''}else help.textContent='Notifications are blocked. Allow them in your browser settings for this site.';state()})};
+  state();
+ });
+})();
+
+/* Save price targets on the server so alerts arrive when the app is closed */
+window.cwSync=async function(data){
+ if(data.up||data.down){
+  if(!('Notification' in window)||Notification.permission!=='granted'||!('PushManager' in window))return false;
+  var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+  if(!sub){var k=(await(await fetch('/api/alerts/key')).json()).publicKey,raw=atob(k.replace(/-/g,'+').replace(/_/g,'/'));
+   sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(raw,function(c){return c.charCodeAt(0)})})}
+  data.subscription=sub.toJSON();
+ }
+ var r=await fetch('/api/alerts',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ return r.ok;
+};

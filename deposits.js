@@ -7,7 +7,7 @@ const auth = require('./auth');
 const ledger = require('./ledger');
 
 const router = express.Router();
-const MIN_DEPOSIT = Number(process.env.HASHPAY_MIN_DEPOSIT_KES) || 500;
+const MIN_DEPOSIT = Number(process.env.HASHPAY_MIN_DEPOSIT_KES) || 855;
 const MAX_DEPOSIT = Number(process.env.HASHPAY_MAX_DEPOSIT_KES) || 150000;
 const ACCOUNT_ID = String(process.env.HASHPAY_ACCOUNT_ID || '').trim();
 const API_KEY = String(process.env.HASHPAY_API_KEY || '').trim();

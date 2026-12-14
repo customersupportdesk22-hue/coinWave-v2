@@ -339,6 +339,11 @@ app.get(['/style.css', '/css/style.css'], (req, res) => {
   sendFirst(res, ['style.css', 'css/style.css']);
 });
 
+app.get('/sw.js', (req, res) => {
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(require('path').join(__dirname, 'sw.js'));
+});
+
 app.get(['/ui.js', '/theme.css'], (req, res) => {
   res.set('Cache-Control', 'no-cache');
   sendFirst(res, [req.path.slice(1)]);
@@ -490,6 +495,7 @@ app.use('/api/deposits', requireDatabase, require('./deposits'));
 app.use('/api/admin', requireDatabase, require('./admin'));
 app.use('/api/orders', requireDatabase, ordersRoutes);
 app.use('/api/chat', requireDatabase, require('./chat'));
+app.use('/api/alerts', requireDatabase, require('./alerts'));
 app.use('/api/withdrawals', requireDatabase, require('./withdrawals'));
 
 // --------------------------------------------------
