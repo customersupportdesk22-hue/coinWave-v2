@@ -251,7 +251,7 @@
 .dt-asset select{flex:1;min-width:0;height:44px;background:#0b1424;color:#fff;border:1px solid #33465f;border-radius:10px;padding:0 10px;font-weight:700;font-size:15px}
 .dt-price{text-align:right;line-height:1.2}.dt-price b{display:block;font-size:17px}.dt-price small{font-weight:700;font-size:12px}
 .up{color:#16c784}.down{color:#ff6b7a}
-.dt-chart{position:relative;height:250px;background:#080e1c;border:1px solid #1b293f;border-radius:12px;overflow:hidden}
+.dt-chart{position:relative;height:440px;background:#080e1c;border:1px solid #1b293f;border-radius:12px;overflow:hidden}
 .dt-chart canvas{width:100%;height:100%;display:block}
 .dt-tf{display:flex;gap:6px;margin-top:10px}
 .dt-tf button{flex:1;background:#16233a;color:#c3cfdf;border:1px solid #24344d;border-radius:8px;padding:7px 0;font-weight:700;font-size:12px}
@@ -353,8 +353,8 @@ th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .
   <div class="dt-card">
     <div class="dt-bal"><div><div class="dt-eye">BALANCE (DEMO)</div><div class="dt-amt" id="dtBal">$10,000.00</div></div><div class="dt-live"><i></i>LIVE PRICES</div></div>
     <div class="dt-asset"><select id="dtAsset" aria-label="Asset"><option value="BTC">BTC / USD</option><option value="ETH">ETH / USD</option><option value="SOL">SOL / USD</option></select><div class="dt-price"><b id="dtPrice">Loading…</b><small id="dtChg"></small></div></div>
-    <div class="dt-chart"><canvas id="dtCv" aria-label="Price chart"></canvas></div>
-    <div class="dt-tf" id="dtTf"><button type="button" data-i="1m" class="on">1m</button><button type="button" data-i="5m">5m</button><button type="button" data-i="15m">15m</button><button type="button" data-i="1h">1H</button></div>
+    <div class="dt-chart"><div id="dtTv" style="height:100%"></div><canvas id="dtCv" hidden style="display:none"></canvas></div>
+    <div class="dt-tf" id="dtTf" hidden style="display:none"><button type="button" data-i="1m" class="on">1m</button><button type="button" data-i="5m">5m</button><button type="button" data-i="15m">15m</button><button type="button" data-i="1h">1H</button></div>
   </div>
   <div>
     <div class="dt-card">
@@ -530,7 +530,20 @@ th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .
   async function pollMarkets() {
     try { var r = await fetch('/api/markets', { cache: 'no-store' }); if (r.ok) { readMarkets(await r.json()); tick(); render(); } } catch (e) {}
   }
+  var tvSym = '';
+  function tvChart() {
+    if (tvSym === sym) return; tvSym = sym;
+    var h = $('dtTv'); h.textContent = '';
+    var w = document.createElement('div'); w.className = 'tradingview-widget-container'; w.style.height = '100%';
+    var i = document.createElement('div'); i.className = 'tradingview-widget-container__widget'; i.style.height = '100%'; w.appendChild(i);
+    var j = document.createElement('script'); j.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'; j.async = true;
+    j.innerHTML = JSON.stringify({ autosize: true, symbol: 'BINANCE:' + sym + 'USDT', interval: '1', timezone: 'Africa/Nairobi', theme: 'dark', style: '1', locale: 'en', allow_symbol_change: false, calendar: false, support_host: 'https://www.tradingview.com' });
+    j.onerror = function () { tvSym = ''; h.textContent = 'The chart could not load. Check your connection.'; };
+    w.appendChild(j); h.appendChild(w);
+  }
+  tvChart();
   async function history() {
+    tvChart();
     candles = []; samples = []; draw();
     try {
       var r = await fetch('https://api.binance.com/api/v3/klines?symbol=' + encodeURIComponent(sym) + 'USDT&interval=' + iv + '&limit=500');
@@ -542,6 +555,7 @@ th{background:#0d1d45;color:#8da2c9}th,td{border-bottom-color:#162a5c}td,.coin .
 
   /* ---------- chart ---------- */
   function draw() {
+    return;
     var cv = $('dtCv'), w = cv.clientWidth, h = cv.clientHeight, dpr = window.devicePixelRatio || 1;
     if (!w || !h) return;
     if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
