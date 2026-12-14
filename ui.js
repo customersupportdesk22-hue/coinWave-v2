@@ -32,10 +32,11 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 
 document.addEventListener('DOMContentLoaded',function(){
- if(location.pathname.replace(/\.html$/,'')!=='/trade')return;
- var a=document.createElement('a');a.href='/chat';a.textContent='💬';a.setAttribute('aria-label','Live chat');
- a.style.cssText='position:fixed;right:14px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:9;width:48px;height:48px;border-radius:50%;background:#2563eb;display:flex;align-items:center;justify-content:center;font-size:22px;text-decoration:none;box-shadow:0 6px 18px #0008';
- document.body.appendChild(a);
+ var at=document.getElementById('note');
+ if(location.pathname.replace(/\.html$/,'')!=='/trade'||!at)return;
+ var a=document.createElement('a');a.href='/chat';a.textContent='Need help? Chat with support ›';
+ a.style.cssText='display:block;margin-top:12px;padding:12px;border:1px solid #223a78;border-radius:12px;text-align:center;color:#9fb8f0;font-weight:700;font-size:13px;text-decoration:none';
+ at.parentNode.insertBefore(a,at.nextSibling);
 });
 
 /* Cookie notice */

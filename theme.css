@@ -24,3 +24,15 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}
  .table td{display:flex;justify-content:space-between;gap:14px;border:0!important;padding:8px 0!important;text-align:right!important;overflow-wrap:anywhere}
  .table td[data-label]::before{content:attr(data-label);color:#8da2c9;text-align:left}
 }
+
+/* App-style pages */
+.hero{background:linear-gradient(135deg,#1d4ed8,#0b1f55);border-radius:18px;padding:20px;margin:14px 0}
+.hero small{display:block;color:#c7d6ff!important;font-size:12px;font-weight:700}
+.hero b{display:block;font-size:32px;margin:6px 0 16px;color:#fff}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.acts a{text-align:center;padding:12px 4px;border-radius:12px;background:#ffffff1f;color:#fff;text-decoration:none;font-weight:800;font-size:13px}
+.avatar{width:56px;height:56px;border-radius:50%;background:#2563eb;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff;margin-bottom:10px}
+.links a{display:flex;justify-content:space-between;padding:15px 2px;border-bottom:1px solid #1b2f66;color:#eaf0ff;text-decoration:none;font-weight:700}
+.links a:last-child{border-bottom:0}
+.spin{display:inline-block;width:17px;height:17px;margin-right:9px;vertical-align:-3px;border:3px solid #fff5;border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}

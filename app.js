@@ -27,7 +27,6 @@
 
   // KSh once the admin has set the rate, otherwise the live USD price.
   function showPrice(c) {
-    if (c.priceKes) return fmtPrice(c.priceKes);
     var p = Number(c.price);
     return p > 0 ? '$' + p.toLocaleString('en-US', { maximumFractionDigits: p >= 1 ? 2 : 6 }) : '—';
   }
@@ -174,8 +173,8 @@
   function money(value) {
     var n = Number(value);
     if (!Number.isFinite(n)) return '—';
-    return new Intl.NumberFormat('en-KE', {
-      style: 'currency', currency: 'KES',
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency', currency: 'USD',
       minimumFractionDigits: n >= 1 ? 2 : 4,
       maximumFractionDigits: n >= 1 ? 2 : 8
     }).format(n);
@@ -227,7 +226,7 @@
     top.appendChild(arrow);
     var price = document.createElement('span');
     price.className = 'asset-price';
-    price.textContent = money(c.priceKes);
+    price.textContent = money(c.price);
     var value = Number(c.change24h);
     var changeEl = document.createElement('span');
     changeEl.className = 'asset-change ' + (!Number.isFinite(value) || value === 0 ? 'flat' : value > 0 ? 'up' : 'down');
@@ -313,7 +312,7 @@
         var price = document.createElement('span');
         price.className = 'mover-price';
         price.setAttribute('aria-label', 'Current price');
-        price.textContent = money(c.priceKes);
+        price.textContent = money(c.price);
         var change = document.createElement('span');
         change.className = 'mover-change ' + (Number(c.change24h) >= 0 ? 'up' : 'down');
         change.textContent = (Number(c.change24h) > 0 ? '+' : '') + Number(c.change24h).toFixed(2) + '%';
