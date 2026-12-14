@@ -25,6 +25,13 @@
     return '$' + p.toFixed(8).replace(/0+$/, '');
   }
 
+  // KSh once the admin has set the rate, otherwise the live USD price.
+  function showPrice(c) {
+    if (c.priceKes) return fmtPrice(c.priceKes);
+    var p = Number(c.price);
+    return p > 0 ? '$' + p.toLocaleString('en-US', { maximumFractionDigits: p >= 1 ? 2 : 6 }) : '—';
+  }
+
   function change(c) {
     if (c == null || !Number.isFinite(Number(c)) || Math.abs(Number(c)) < 0.005) {
       return { text: '0.00%', cls: 'flat' };
@@ -422,6 +429,7 @@
     if (!(p > 0) || !(o > 0)) return;
 
     var old = c.price;
+    if (c.priceKes && old > 0) c.priceKes = c.priceKes / old * p;
     c.price = p;
     c.change24h = (p - o) / o * 100;
     c.live = true;
